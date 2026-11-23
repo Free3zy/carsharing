@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
 
-from .models import Maintenance, Rental
+from .models import Rental
 
 OCCUPYING = (Rental.Status.BOOKED, Rental.Status.ACTIVE)
 
