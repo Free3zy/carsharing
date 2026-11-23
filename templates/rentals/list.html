@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Мои аренды{% endblock %}{% block content %}
+<h1>Мои аренды</h1><p class="lead-copy">Брони и поездки пользователя {{ user.username }}.</p>
+{% if rentals %}<div class="card fleet-panel table-responsive"><table class="table history"><thead><tr><th>Автомобиль</th><th>Период аренды</th><th>Статус</th><th>Стоимость</th><th>Бронь</th></tr></thead>
+<tbody>{% for r in rentals %}<tr><td><strong>{{ r.car.brand }} {{ r.car.model }}</strong><small>{{ r.car.license_plate }}</small></td>
+<td>{{ r.start_time|date:"d.m.Y H:i" }}<small>до {{ r.end_time|date:"d.m.Y H:i" }}</small></td><td>{{ r.get_status_display }}{% if r.overdue %}<small class="warning">Просрочена</small>{% endif %}</td>
+<td class="rate">{{ r.total_price|floatformat:"-2" }} ₽</td><td><a class="text-link" href="{% url 'rentals:detail' r.pk %}">№ {{ r.pk }}</a></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card form-card"><p>У вас пока нет аренд.</p><a class="btn btn-primary" href="{% url 'rentals:fleet' %}">Выбрать автомобиль</a></div>{% endif %}{% endblock %}

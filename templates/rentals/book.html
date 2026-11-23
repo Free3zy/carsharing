@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Бронирование{% endblock %}{% block content %}
+<a class="back" href="{% url 'rentals:fleet' %}">← Автопарк</a><h1>Бронирование</h1>
+<div class="split"><section class="card summary"><h2>{{ car.brand }} {{ car.model }}</h2><span class="plate">{{ car.license_plate }}</span>
+<div class="money">{{ car.price_per_hour|floatformat:"-2" }} ₽<small> / час</small></div>
+<p>Каждый начатый час оплачивается целиком. Тариф фиксируется при бронировании.</p></section>
+<div class="card form-card"><h2>Период аренды</h2><p>От 1 часа до 7 суток. Время Екатеринбурга.</p>
+<form method="post">{% csrf_token %}{% include 'partials/form.html' %}<button class="btn btn-primary">Забронировать</button></form></div></div>{% endblock %}

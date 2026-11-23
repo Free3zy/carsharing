@@ -1,0 +1,29 @@
+:root{--ink:#182c35;--muted:#526668;--line:#d3dcd8;--paper:#f2f4ef;--accent:#efbc5a;--teal:#006755}
+*{box-sizing:border-box}
+body{margin:0;display:flex;flex-direction:column;min-height:100vh;background:var(--paper);font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);line-height:1.5}
+.wrap{width:min(1080px,calc(100% - 64px));margin-inline:auto}
+header{background:var(--ink);color:white}
+.site-nav,.links,.foot{display:flex;align-items:center;justify-content:space-between;gap:1.4rem;flex-wrap:wrap}
+.site-nav{padding-block:20px}.site-nav a,.nav-action{color:inherit;text-decoration:none}.site-nav a:hover,.nav-action:hover{text-decoration:underline}
+.wordmark{font-size:1.25rem;font-weight:750;white-space:nowrap;letter-spacing:-.03em}.mark{background:var(--accent);color:var(--ink);display:inline-grid;place-items:center;width:32px;height:32px;border-radius:6px;margin-right:6px}
+.links{font-size:.91rem}.nav-action{background:transparent;border:1px solid #75908f;border-radius:6px;padding:5px 12px;cursor:pointer;font:inherit}
+main.wrap{flex:1;padding-block:50px 65px}
+h1{font-size:clamp(2.2rem,5vw,3.5rem);line-height:1.05;letter-spacing:-.055em;margin:0 0 15px;font-weight:720}
+h2{font-size:1.45rem;line-height:1.2;margin:0 0 .8rem;font-weight:680;letter-spacing:-.03em}
+.lead-copy{color:var(--muted);font-size:1.05rem;margin:0 0 30px}
+.card{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.table{width:100%;border-collapse:collapse;margin:0;text-align:left}.table th{background:#e4eae5;color:#435a59;font-size:.78rem;letter-spacing:.035em;font-weight:680}
+.table th,.table td{padding:16px 22px;vertical-align:middle;border-bottom:1px solid var(--line)}.table tbody tr:last-child td{border-bottom:0}
+.car-name{display:block;font-size:1.13rem}.plate{display:inline-block;font-family:monospace;border:1px solid #b9c7c2;background:#f6f8f5;line-height:1.4;padding:1px 6px;border-radius:4px;color:var(--ink);margin-top:4px}
+.tag{background:#dcf2e5;color:#145437;font-size:.8rem;padding:5px 10px;display:inline-block;border-radius:99px;font-weight:650}.amber{background:#fff0c9;color:#694700}.bad{background:#f8ddd3;color:#8b321c}
+.rate{white-space:nowrap;font-weight:650}.muted,small,.help,.form-card p{color:var(--muted)}td small{display:block}.warning{color:#992c19}
+.btn.btn-primary{display:inline-block;border:1px solid var(--teal);background:var(--teal);color:white;text-decoration:none;font:inherit;font-size:.92rem;font-weight:620;border-radius:6px;padding:9px 15px;cursor:pointer}
+.btn.btn-primary:hover{background:#004e40}.table-responsive{overflow-x:auto}
+.back,.text-link{color:#006452}.back{display:inline-block;text-decoration:none;margin-bottom:17px}.split{display:grid;grid-template-columns: .8fr 1.2fr;gap:22px;align-items:start;margin-top:24px}
+.summary,.form-card{padding:26px;display:block}.summary{background:var(--ink);color:white}.summary p{color:#d2dedb}.summary .money{font-size:2.3rem;font-weight:700;color:var(--accent);margin:28px 0 5px}.money small{font-size:1rem;color:#d2dedb}
+.form-card{max-width:620px}.field{margin-bottom:18px}.field label,dt{display:block;font-weight:620;margin-bottom:5px}.field input{width:100%;padding:9px 12px;border:1px solid #a3b5ae;border-radius:6px;font:inherit}
+.help{font-size:.85rem;margin-top:4px}.help ul,.errorlist{padding-left:20px;margin:0}.alert{padding:12px 15px;margin-bottom:16px;border-radius:6px}.alert-success{background:#d9ede1;color:#174b35}.alert-danger{background:#fae6dd;color:#81331e}
+dl{margin:0}dd{margin:0 0 12px}.form-card .text-link{display:inline-block;margin-top:15px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.84rem}.foot{padding-block:17px}
+.visually-hidden{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@media(max-width:720px){.wrap{width:calc(100% - 32px)}.site-nav,.links{gap:12px}.site-nav{padding-block:14px}main.wrap{padding-block:32px}.split{grid-template-columns:1fr}.fleet-table thead{display:none}.fleet-table tr{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--line);padding:10px}.fleet-table td{display:block;border:0;padding:7px}.fleet-table td:nth-child(even){text-align:right}.foot{gap:2px;align-items:start;flex-direction:column}.history{min-width:630px}.btn.btn-primary{padding:8px 12px}}

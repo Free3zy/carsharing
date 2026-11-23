@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Аренда № {{ rental.pk }}{% endblock %}{% block content %}
+<a class="back" href="{% url 'rentals:mine' %}">← Мои аренды</a><h1>Аренда № {{ rental.pk }}</h1>
+<div class="split"><section class="card summary"><h2>{{ rental.car.brand }} {{ rental.car.model }}</h2><span class="plate">{{ rental.car.license_plate }}</span>
+<div class="money">{{ rental.total_price|floatformat:"-2" }} ₽</div><p>По тарифу {{ rental.hourly_rate|floatformat:"-2" }} ₽ за час</p></section>
+<section class="card form-card"><h2>Детали аренды</h2><dl><dt>Начало</dt><dd>{{ rental.start_time|date:"d.m.Y H:i" }}</dd>
+<dt>Окончание</dt><dd>{{ rental.end_time|date:"d.m.Y H:i" }}</dd><dt>Статус</dt><dd><span class="tag">{{ rental.get_status_display }}</span></dd></dl>
+{% if rental.overdue %}<div class="alert alert-danger">Возврат просрочен. Верните автомобиль администратору.</div>{% endif %}</section></div>{% endblock %}

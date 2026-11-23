@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Автопарк</h1><p class="lead-copy">Выберите автомобиль и укажите время аренды.</p>
+<div class="card fleet-panel"><table class="table fleet-table"><thead><tr><th>Автомобиль</th><th>Сейчас</th><th>Тариф за час</th><th><span class="visually-hidden">Действие</span></th></tr></thead><tbody>
+{% for car in cars %}<tr><td><strong class="car-name">{{ car.brand }} {{ car.model }}</strong><span class="plate">{{ car.license_plate }}</span></td>
+<td><span class="tag {% if car.late %}bad{% elif car.in_service or car.issued or car.waiting %}amber{% endif %}">{% if car.issued %}Выдан{% elif car.in_service %}На ТО{% elif car.waiting %}Ожидает выдачи{% else %}Свободен сейчас{% endif %}</span>
+{% if car.late %}<small class="warning">Возврат просрочен</small>{% endif %}{% if not car.is_enabled %}<small>Брони отключены</small>{% endif %}</td>
+<td class="rate">{{ car.price_per_hour|floatformat:"-2" }} ₽</td><td>{% if car.is_enabled and not car.late %}<a class="btn btn-primary" href="{% url 'rentals:book' car.pk %}">Выбрать время</a>{% else %}<span class="muted">Приём закрыт</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4">В автопарке пока нет автомобилей.</td></tr>{% endfor %}
+</tbody></table></div>{% endblock %}
