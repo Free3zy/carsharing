@@ -1,0 +1,10 @@
+db.sqlite3*
+test*.sqlite3*
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.DS_Store
+.idea/
+.vscode/
