@@ -1,0 +1,32 @@
+{% if form.non_field_errors %}
+    <div class="auth-alert" role="alert">{{ form.non_field_errors }}</div>
+{% endif %}
+{% for field in form %}
+    {% if field.is_hidden %}
+        {{ field }}
+        {% if field.errors %}<div class="auth-alert" role="alert">{{ field.errors }}</div>{% endif %}
+    {% else %}
+        <div class="auth-field{% if field.errors %} has-error{% endif %}">
+            <label for="{{ field.id_for_label }}">{% if field.name == 'username' %}Логин{% else %}{{ field.label }}{% endif %}</label>
+            <div class="auth-input-wrap{% if field.field.widget.input_type == 'password' %} auth-password-wrap{% endif %}">
+                {{ field }}
+                {% if field.field.widget.input_type == 'password' %}
+                    <button class="auth-password-toggle" type="button" aria-controls="{{ field.id_for_label }}" aria-label="Показать пароль" aria-pressed="false" hidden>Показать</button>
+                {% endif %}
+            </div>
+            {% if field.help_text %}
+                {% if field.name == 'password1' %}
+                    <details class="auth-help" id="{{ field.auto_id }}_helptext">
+                        <summary>Требования к паролю</summary>
+                        <div>{{ field.help_text|safe }}</div>
+                    </details>
+                {% else %}
+                    <div class="auth-help" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>
+                {% endif %}
+            {% endif %}
+            {% if field.errors %}
+                <div class="auth-field-errors" id="{{ field.auto_id }}_error" role="alert">{{ field.errors }}</div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endfor %}

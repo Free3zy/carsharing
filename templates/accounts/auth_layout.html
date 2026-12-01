@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'accounts/auth.css' %}?v=1">
+{% endblock %}
+{% block content %}
+<section class="auth-page" aria-labelledby="auth-title">
+    <div class="auth-shell">
+        <aside class="auth-aside" aria-label="Городской ход">
+            <a class="auth-brand" href="{% url 'rentals:fleet' %}"><span aria-hidden="true">↗</span> Городской ход</a>
+            <div class="auth-aside-copy">
+                <p class="auth-eyebrow">Ваш следующий маршрут</p>
+                <h2>Ваш город.<br>Ваш автомобиль.</h2>
+                <p>Выбирайте машину на нужное время. Все ваши брони — в одном месте.</p>
+            </div>
+            <ul class="auth-highlights">
+                <li><span aria-hidden="true">01</span><div><strong>Выбор за вами</strong><small>Автомобили и тарифы — в открытом каталоге.</small></div></li>
+                <li><span aria-hidden="true">02</span><div><strong>Понятная стоимость</strong><small>Расчёт до подтверждения брони.</small></div></li>
+                <li><span aria-hidden="true">03</span><div><strong>Личный кабинет</strong><small>Даты, статусы и детали ваших аренд.</small></div></li>
+            </ul>
+            <span class="auth-aside-decoration" aria-hidden="true">↗</span>
+        </aside>
+        <div class="auth-panel">
+            <nav class="auth-switch" aria-label="Доступ к аккаунту">
+                <a href="{% url 'accounts:login' %}?next={{ next|urlencode }}" {% block login_current %}{% endblock %}>Вход</a>
+                <a href="{% url 'accounts:register' %}?next={{ next|urlencode }}" {% block register_current %}{% endblock %}>Регистрация</a>
+            </nav>
+            {% block auth_content %}{% endblock %}
+            <a class="auth-back" href="{% url 'rentals:fleet' %}">← Вернуться к автомобилям</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+    {{ block.super }}
+    <script src="{% static 'accounts/auth.js' %}?v=1" defer></script>
+{% endblock %}

@@ -1,4 +1,17 @@
-{% extends 'base.html' %}{% block title %}Вход{% endblock %}{% block content %}
-<h1>Вход</h1><div class="card form-card"><form method="post">{% csrf_token %}{% include 'partials/form.html' %}
-<input type="hidden" name="next" value="{{ next }}"><button class="btn btn-primary">Войти</button></form>
-<a class="text-link" href="{% url 'accounts:register' %}">Создать аккаунт</a></div>{% endblock %}
+{% extends 'accounts/auth_layout.html' %}
+{% block title %}Вход{% endblock %}
+{% block login_current %}aria-current="page"{% endblock %}
+{% block auth_content %}
+    <header class="auth-heading">
+        <p class="auth-kicker">С возвращением</p>
+        <h1 id="auth-title" class="auth-title">Войти в аккаунт</h1>
+        <p>Продолжите бронирование и управляйте своими арендами.</p>
+    </header>
+    <form method="post" class="auth-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include 'accounts/partials/auth_fields.html' %}
+        <button type="submit" class="auth-submit">Войти <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="auth-alternative">Первый раз у нас? <a href="{% url 'accounts:register' %}?next={{ next|urlencode }}">Создать аккаунт</a></p>
+{% endblock %}

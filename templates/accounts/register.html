@@ -1,3 +1,17 @@
-{% extends 'base.html' %}{% block title %}Регистрация{% endblock %}{% block content %}
-<h1>Регистрация</h1><div class="card form-card"><form method="post">{% csrf_token %}{% include 'partials/form.html' %}
-<button class="btn btn-primary">Создать аккаунт</button></form></div>{% endblock %}
+{% extends 'accounts/auth_layout.html' %}
+{% block title %}Регистрация{% endblock %}
+{% block register_current %}aria-current="page"{% endblock %}
+{% block auth_content %}
+    <header class="auth-heading">
+        <p class="auth-kicker">Начнём ваш маршрут</p>
+        <h1 id="auth-title" class="auth-title">Создать аккаунт</h1>
+        <p>Придумайте логин и пароль. После регистрации продолжим с того места, где вы остановились.</p>
+    </header>
+    <form method="post" class="auth-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include 'accounts/partials/auth_fields.html' %}
+        <button type="submit" class="auth-submit">Зарегистрироваться <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="auth-alternative">Уже есть аккаунт? <a href="{% url 'accounts:login' %}?next={{ next|urlencode }}">Войти</a></p>
+{% endblock %}
