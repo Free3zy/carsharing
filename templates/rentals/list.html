@@ -1,7 +1,32 @@
-{% extends 'base.html' %}{% block title %}Мои аренды{% endblock %}{% block content %}
-<h1>Мои аренды</h1><p class="lead-copy">Брони и поездки пользователя {{ user.username }}.</p>
-{% if rentals %}<div class="card fleet-panel table-responsive"><table class="table history"><thead><tr><th>Автомобиль</th><th>Период аренды</th><th>Статус</th><th>Стоимость</th><th>Бронь</th></tr></thead>
-<tbody>{% for r in rentals %}<tr><td><strong>{{ r.car.brand }} {{ r.car.model }}</strong><small>{{ r.car.license_plate }}</small></td>
-<td>{{ r.start_time|date:"d.m.Y H:i" }}<small>до {{ r.end_time|date:"d.m.Y H:i" }}</small></td><td>{{ r.get_status_display }}{% if r.overdue %}<small class="warning">Просрочена</small>{% endif %}</td>
-<td class="rate">{{ r.total_price|floatformat:"-2" }} ₽</td><td><a class="text-link" href="{% url 'rentals:detail' r.pk %}">№ {{ r.pk }}</a></td></tr>{% endfor %}</tbody></table></div>
-{% else %}<div class="card form-card"><p>У вас пока нет аренд.</p><a class="btn btn-primary" href="{% url 'rentals:fleet' %}">Выбрать автомобиль</a></div>{% endif %}{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Мои аренды{% endblock %}
+{% block content %}
+<section class="rental-workspace">
+    <header class="workspace-heading">
+        <div><p class="workspace-eyebrow">Личный кабинет</p><h1>Мои аренды</h1><p>Ваши бронирования и поездки — всё в одном месте.</p></div>
+        <a class="workspace-button primary" href="{% url 'rentals:fleet' %}">Выбрать автомобиль <span aria-hidden="true">↗</span></a>
+    </header>
+    <div class="workspace-stats">
+        <div><span>Всего аренд</span><strong>{{ counts.total }}</strong></div>
+        <div><span>Ожидают выдачи</span><strong>{{ counts.booked }}</strong></div>
+        <div><span>Текущие поездки</span><strong>{{ counts.active }}</strong></div>
+    </div>
+    <nav class="workspace-tabs" aria-label="Статусы аренд">
+        <a href="{% url 'rentals:mine' %}" {% if not status %}aria-current="page"{% endif %}>Все аренды</a>
+        {% for code, label in statuses %}<a href="?status={{ code }}" {% if status == code %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+    {% if rentals %}
+    <div class="workspace-surface rental-table-wrap"><table class="rental-table">
+        <thead><tr><th>Автомобиль</th><th>Период аренды · UTC+5</th><th>Статус</th><th>Стоимость</th><th><span class="visually-hidden">Бронь</span></th></tr></thead>
+        <tbody>{% for r in rentals %}<tr>
+            <td data-label="Автомобиль"><div class="rental-car-cell"><div class="rental-car-thumb">{% if r.car.image %}<img src="{{ r.car.image.url }}" alt="" loading="lazy">{% elif r.car.image_url %}<img src="{{ r.car.image_url }}" alt="" loading="lazy">{% else %}<span aria-hidden="true">↗</span>{% endif %}</div><div><strong>{{ r.car.brand }} {{ r.car.model }}</strong><small>{{ r.car.license_plate }} · Бронь № {{ r.pk }}</small></div></div></td>
+            <td data-label="Период"><div class="rental-period"><span>{{ r.start_time|date:"d.m.Y" }} <strong>{{ r.start_time|date:"H:i" }}</strong></span><small>до {{ r.end_time|date:"d.m.Y H:i" }}</small></div></td>
+            <td data-label="Статус"><div class="rental-badges">{% include 'rentals/partials/status_badge.html' with rental=r %}</div></td>
+            <td data-label="Стоимость"><strong class="rental-table-price">{{ r.total_price|floatformat:"-2" }} ₽</strong></td>
+            <td><a class="workspace-button compact" href="{% url 'rentals:detail' r.pk %}" aria-label="Подробнее об аренде № {{ r.pk }}">Подробнее →</a></td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<div class="workspace-surface workspace-empty"><span class="empty-symbol" aria-hidden="true">↗</span><h2>{% if status %}Здесь пока нет аренд{% else %}Ваша первая поездка впереди{% endif %}</h2><p>{% if status %}Попробуйте выбрать другой статус.{% else %}Выберите автомобиль и подходящий период в каталоге.{% endif %}</p><a class="workspace-button" href="{% url 'rentals:fleet' %}">Открыть автопарк</a></div>{% endif %}
+    {% include 'rentals/partials/pagination.html' %}
+</section>
+{% endblock %}

@@ -328,16 +328,20 @@ def contact_success(request):
 
 @login_required
 def my_rentals(request):
-    rows = (
-        Rental.objects
-        .filter(user=request.user)
-        .select_related("car")
-    )
-    return render(
-        request,
-        "rentals/list.html",
-        {"rentals": rows},
-    )
+    from django.core.paginator import Paginator
+    rows = Rental.objects.filter(user=request.user).select_related("car")
+    counts = {"total": rows.count(), "active": rows.filter(status="active").count(),
+              "booked": rows.filter(status="booked").count()}
+    status = request.GET.get("status", "")
+    if status in Rental.Status.values:
+        rows = rows.filter(status=status)
+    else:
+        status = ""
+    page = Paginator(rows, 10).get_page(request.GET.get("page"))
+    return render(request, "rentals/list.html", {
+        "rentals": page.object_list, "page_obj": page, "counts": counts,
+        "status": status, "statuses": Rental.Status.choices,
+    })
 
 
 @login_required

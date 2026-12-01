@@ -1,0 +1,2 @@
+<span class="rental-badge status-{{ rental.status }}">{{ rental.get_status_display }}</span>
+{% if rental.overdue %}<span class="rental-badge status-overdue">Возврат просрочен</span>{% endif %}

@@ -28,9 +28,10 @@
 
     <link
         rel="stylesheet"
-        href="{% static 'site.css' %}?v=11"
+        href="{% static 'site.css' %}?v=12"
     >
 
+    <link rel="stylesheet" href="{% static 'rentals/workspace.css' %}?v=1">
     {% block extra_head %}{% endblock %}
 </head>
 
@@ -102,7 +103,10 @@
                         Мои аренды
                     </a>
 
-                    {% if user.is_staff %}
+                    {% if is_employee or user.is_superuser %}
+                        <a href="{% url 'rentals:staff_dashboard' %}">Кабинет сотрудника</a>
+                    {% endif %}
+                    {% if user.is_superuser %}
                         <a href="{% url 'admin:index' %}">
                             Администрирование
                         </a>

@@ -1,0 +1,11 @@
+{% extends 'rentals/staff/layout.html' %}
+{% block workspace_content %}
+<div class="workspace-stats four">
+<a href="{% url 'rentals:staff_rentals' %}?status=booked&amp;today=pickup"><span>Выдачи сегодня</span><strong>{{ stats.pickups }}</strong></a>
+<a href="{% url 'rentals:staff_rentals' %}?status=active&amp;today=return"><span>Возвраты сегодня</span><strong>{{ stats.returns }}</strong></a>
+<a href="{% url 'rentals:staff_rentals' %}?status=overdue"><span>Просроченные возвраты</span><strong class="workspace-warning">{{ stats.overdue }}</strong></a>
+<a href="{% url 'rentals:staff_contacts' %}?status=new"><span>Новые заявки</span><strong>{{ stats.requests }}</strong></a>
+</div>
+<div class="workspace-heading small"><h2>Поездки в работе</h2><a class="workspace-text-link" href="{% url 'rentals:staff_rentals' %}">Все аренды →</a></div>
+<div class="workspace-stack">{% for r in rentals %}<a class="workspace-surface staff-rental-row" href="{% url 'rentals:staff_rental_detail' r.pk %}"><div><small>Бронь № {{ r.pk }} · {{ r.user.username }}</small><strong>{{ r.car.brand }} {{ r.car.model }} · {{ r.car.license_plate }}</strong></div><span>{{ r.start_time|date:"d.m H:i" }} → {{ r.end_time|date:"d.m H:i" }}</span><div class="rental-badges">{% include 'rentals/partials/status_badge.html' with rental=r %}</div></a>{% empty %}<div class="workspace-surface workspace-empty"><h2>Всё спокойно</h2><p>Нет активных поездок и ожидающих выдачи броней на сегодня.</p></div>{% endfor %}</div>
+{% endblock %}

@@ -1,11 +1,20 @@
 from django.urls import path
 
-from . import views
+from . import views, staff_views
 
 
 app_name = "rentals"
 
 urlpatterns = [
+    path("staff/", staff_views.dashboard, name="staff_dashboard"),
+    path("staff/rentals/", staff_views.rentals, name="staff_rentals"),
+    path("staff/rentals/<int:pk>/", staff_views.rental_detail, name="staff_rental_detail"),
+    path("staff/rentals/<int:pk>/action/", staff_views.rental_action, name="staff_rental_action"),
+    path("staff/contacts/", staff_views.contacts, name="staff_contacts"),
+    path("staff/contacts/<int:pk>/status/", staff_views.contact_action, name="staff_contact_action"),
+    path("staff/maintenance/", staff_views.maintenance, name="staff_maintenance"),
+    path("staff/maintenance/add/", staff_views.maintenance_add, name="staff_maintenance_add"),
+    path("staff/maintenance/<int:pk>/cancel/", staff_views.maintenance_cancel, name="staff_maintenance_cancel"),
     path("", views.fleet, name="fleet"),
 
     path(

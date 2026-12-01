@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Кабинет сотрудника{% endblock %}
+{% block content %}
+<section class="rental-workspace">
+<header class="workspace-heading"><div><p class="workspace-eyebrow">Городской ход · Рабочее пространство</p><h1>{% block workspace_title %}Кабинет сотрудника{% endblock %}</h1><p>Бронирования, обращения клиентов и обслуживание автомобилей.</p></div><span class="rental-badge status-active">Сотрудник · {{ user.username }}</span></header>
+<nav class="workspace-tabs" aria-label="Разделы кабинета">
+<a href="{% url 'rentals:staff_dashboard' %}" {% if section == 'overview' %}aria-current="page"{% endif %}>Обзор</a>
+{% if perms.rentals.view_rental %}<a href="{% url 'rentals:staff_rentals' %}" {% if section == 'rentals' %}aria-current="page"{% endif %}>Аренды</a>{% endif %}
+{% if perms.rentals.view_contactrequest %}<a href="{% url 'rentals:staff_contacts' %}" {% if section == 'contacts' %}aria-current="page"{% endif %}>Заявки</a>{% endif %}
+{% if perms.rentals.view_maintenance %}<a href="{% url 'rentals:staff_maintenance' %}" {% if section == 'maintenance' %}aria-current="page"{% endif %}>Техническое обслуживание</a>{% endif %}
+</nav>
+{% block workspace_content %}{% endblock %}
+</section>
+{% endblock %}

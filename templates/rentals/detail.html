@@ -1,49 +1,41 @@
 {% extends 'base.html' %}
 {% block title %}Аренда № {{ rental.pk }}{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'rentals:mine' %}">← Мои аренды</a>
-<h1>Аренда № {{ rental.pk }}</h1>
-<div class="split">
-    <section class="card summary">
-        <h2>{{ rental.car.brand }} {{ rental.car.model }}</h2>
-        <span class="plate">{{ rental.car.license_plate }}</span>
-        <div class="money">{{ rental.total_price|floatformat:"2" }} ₽</div>
-        <p>Зафиксированная стоимость этой брони.</p>
-    </section>
-    <section class="card form-card">
-        <h2>Детали аренды</h2>
-        <dl>
-            <dt>Начало</dt><dd>{{ rental.start_time|date:"d.m.Y H:i" }}</dd>
-            <dt>Окончание</dt><dd>{{ rental.end_time|date:"d.m.Y H:i" }}</dd>
-            <dt>Статус</dt><dd>{{ rental.get_status_display }}</dd>
-        </dl>
-        {% if rental.overdue %}
-            <div class="alert alert-danger">Возврат просрочен. Верните автомобиль сотруднику сервиса.</div>
-        {% elif rental.status == 'booked' %}
-            <p>Получение оформляет сотрудник после начала и до окончания периода брони.</p>
-        {% elif rental.status == 'active' %}
-            <p>Верните автомобиль до указанного времени.</p>
-        {% elif rental.status == 'completed' %}
-            <p>Аренда завершена.</p>
-        {% else %}
-            <p>Бронь отменена.</p>
-        {% endif %}
-        <h2>Зафиксированный расчёт</h2>
-        <p>Часовой тариф: {{ rental.hourly_rate|floatformat:"2" }} ₽.</p>
-        {% if rental.pricing_method == 'hybrid_v1' %}
-            <p>Суточный тариф: {{ rental.daily_rate|floatformat:"2" }} ₽.</p>
-            <p>Полных суток: {{ rental.full_days }}. Стоимость: {{ rental.days_price|floatformat:"2" }} ₽.</p>
-            <p>Остаток: {{ rental.remaining_hours }} оплачиваемых ч. Стоимость: {{ rental.remainder_price|floatformat:"2" }} ₽.</p>
-            {% if rental.remainder_capped %}<p>Стоимость остатка ограничена суточным тарифом. Срок аренды не увеличен.</p>{% endif %}
-        {% endif %}
-        {% if rental.base_price != None %}
-            <p>До скидки: {{ rental.base_price|floatformat:"2" }} ₽.</p>
-            <p>Скидка: {{ rental.discount_percent|floatformat:"-2" }}% — {{ rental.discount_amount|floatformat:"2" }} ₽.</p>
-        {% endif %}
-        <p><strong>Итого: {{ rental.total_price|floatformat:"2" }} ₽.</strong></p>
-        {% if rental.pricing_method != 'hybrid_v1' %}
-            <p class="muted">Бронь оформлена по предыдущим правилам. Первоначальная сумма сохранена и не пересчитана по новым тарифам.</p>
-        {% endif %}
-    </section>
-</div>
+<section class="rental-workspace">
+    <a class="workspace-back" href="{% if staff_mode %}{% url 'rentals:staff_rentals' %}{% else %}{% url 'rentals:mine' %}{% endif %}">← {% if staff_mode %}К списку аренд{% else %}Мои аренды{% endif %}</a>
+    <header class="workspace-heading"><div><p class="workspace-eyebrow">{% if staff_mode %}Кабинет сотрудника{% else %}Детали бронирования{% endif %}</p><h1>Аренда № {{ rental.pk }}</h1><p>Создана {{ rental.created_at|date:"d.m.Y H:i" }} · Время Екатеринбурга (UTC+5)</p></div><div class="rental-badges">{% include 'rentals/partials/status_badge.html' %}</div></header>
+    <div class="rental-detail-grid">
+        <aside>
+            <section class="workspace-surface rental-summary">
+                <div class="rental-detail-photo">{% if rental.car.image %}<img src="{{ rental.car.image.url }}" alt="{{ rental.car.brand }} {{ rental.car.model }}">{% elif rental.car.image_url %}<img src="{{ rental.car.image_url }}" alt="{{ rental.car.brand }} {{ rental.car.model }}">{% else %}<span aria-hidden="true">↗</span>{% endif %}</div>
+                <div class="rental-summary-body"><p class="workspace-eyebrow">{{ rental.car.get_car_class_display }}</p><h2>{{ rental.car.brand }} {{ rental.car.model }}</h2><span class="rental-plate">{{ rental.car.license_plate }}</span><div class="rental-total-caption">Стоимость бронирования</div><strong class="rental-grand-total">{{ rental.total_price|floatformat:"2" }} ₽</strong><p class="workspace-muted">Тариф и сумма зафиксированы при создании брони.</p><a class="workspace-text-link" href="{% url 'rentals:car_detail' rental.car.pk %}">Посмотреть автомобиль ↗</a></div>
+            </section>
+        </aside>
+        <div class="rental-detail-content">
+            <section class="workspace-surface workspace-section"><h2>Ваша поездка</h2>
+                {% if staff_mode %}<p class="workspace-muted">Клиент: <strong>{{ rental.user.username }}</strong></p>{% endif %}
+                <div class="rental-date-grid"><div><span>Начало аренды</span><strong>{{ rental.start_time|date:"d.m.Y" }}</strong><b>{{ rental.start_time|date:"H:i" }}</b></div><div><span>Окончание аренды</span><strong>{{ rental.end_time|date:"d.m.Y" }}</strong><b>{{ rental.end_time|date:"H:i" }}</b></div></div>
+                <div class="rental-next-step {% if rental.overdue %}is-warning{% endif %}"><strong>Что дальше</strong><p>{% if rental.overdue %}Возврат просрочен. Свяжитесь с сотрудником сервиса и верните автомобиль.{% elif rental.status == 'booked' %}Получение оформляет сотрудник после начала и до окончания периода брони.{% elif rental.status == 'active' %}Верните автомобиль сотруднику до указанного времени.{% elif rental.status == 'completed' %}Аренда завершена. Спасибо за поездку!{% else %}Бронь отменена. Вы можете выбрать другую машину или период.{% endif %}</p></div>
+                {% if staff_mode and perms.rentals.change_rental %}<div class="workspace-actions">
+                    {% if rental.status == 'booked' %}
+                    <form method="post" action="{% url 'rentals:staff_rental_action' rental.pk %}">{% csrf_token %}<button class="workspace-button primary" name="action" value="issue">Выдать автомобиль</button></form>
+                    <form method="post" action="{% url 'rentals:staff_rental_action' rental.pk %}">{% csrf_token %}<button class="workspace-button danger" name="action" value="cancel">Отменить бронь</button></form>
+                    {% elif rental.status == 'active' %}<form method="post" action="{% url 'rentals:staff_rental_action' rental.pk %}">{% csrf_token %}<button class="workspace-button primary" name="action" value="receive">Оформить возврат</button></form>{% endif %}
+                </div>{% endif %}
+            </section>
+            <section class="workspace-surface workspace-section"><h2>Зафиксированный расчёт</h2><dl class="rental-cost-list">
+                <div><dt>Часовой тариф</dt><dd>{{ rental.hourly_rate|floatformat:"2" }} ₽ / ч</dd></div>
+                {% if rental.pricing_method == 'hybrid_v1' %}
+                <div><dt>Суточный тариф</dt><dd>{{ rental.daily_rate|floatformat:"2" }} ₽ / сутки</dd></div>
+                <div><dt>Полные сутки · {{ rental.full_days }}</dt><dd>{{ rental.days_price|floatformat:"2" }} ₽</dd></div>
+                <div><dt>Остаток · {{ rental.remaining_hours }} оплачиваемых ч.</dt><dd>{{ rental.remainder_price|floatformat:"2" }} ₽</dd></div>
+                {% endif %}
+                {% if rental.base_price != None %}<div><dt>До скидки</dt><dd>{{ rental.base_price|floatformat:"2" }} ₽</dd></div><div class="rental-discount"><dt>Скидка {{ rental.discount_percent|floatformat:"-2" }}%</dt><dd>−{{ rental.discount_amount|floatformat:"2" }} ₽</dd></div>{% endif %}
+                <div class="rental-cost-total"><dt>Итого</dt><dd>{{ rental.total_price|floatformat:"2" }} ₽</dd></div>
+                </dl>{% if rental.remainder_capped %}<p class="workspace-muted">Стоимость остатка ограничена суточным тарифом. Срок аренды не увеличен.</p>{% endif %}{% if rental.pricing_method != 'hybrid_v1' %}<p class="workspace-muted rental-legacy-note">Бронь оформлена по предыдущим правилам. Первоначальная сумма сохранена и не пересчитана по новым тарифам.</p>{% endif %}
+            </section>
+            <section class="workspace-surface workspace-section"><h2>История аренды</h2><ol class="rental-timeline">{% for event in rental.logs.all %}<li><span class="timeline-dot" aria-hidden="true"></span><div><strong>{% if not event.old_status %}Бронь создана{% else %}{{ event.get_new_status_display }}{% endif %}</strong><small>{{ event.changed_at|date:"d.m.Y H:i" }}{% if event.old_status %} · Сотрудник сервиса{% endif %}</small></div></li>{% empty %}<li><div><strong>Бронь создана</strong><small>{{ rental.created_at|date:"d.m.Y H:i" }}</small></div></li>{% endfor %}</ol></section>
+        </div>
+    </div>
+</section>
 {% endblock %}

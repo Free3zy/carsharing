@@ -1,4 +1,6 @@
 from django.contrib.auth import login
+from django.contrib.auth.views import LoginView
+from rentals.access import is_employee
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -46,3 +48,13 @@ def register(request):
             "next": next_url,
         },
     )
+
+class RoleLoginView(LoginView):
+    template_name = "accounts/login.html"
+
+    def get_success_url(self):
+        if self.request.user.is_superuser:
+            return reverse("admin:index")
+        if is_employee(self.request.user):
+            return reverse("rentals:staff_dashboard")
+        return super().get_success_url()

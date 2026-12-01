@@ -1,0 +1,9 @@
+{% extends 'rentals/staff/layout.html' %}
+{% block workspace_title %}Назначить ТО{% endblock %}
+{% block workspace_content %}
+<form method="post" class="workspace-surface workspace-section workspace-form">{% csrf_token %}
+<p class="workspace-muted">Период проверяется на пересечения с арендой и другим ТО. Время Екатеринбурга (UTC+5).</p>
+{% if form.non_field_errors %}<div class="workspace-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+{% for field in form %}<div class="workspace-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="workspace-errors" role="alert">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+<div class="workspace-actions"><button class="workspace-button primary">Назначить ТО</button><a class="workspace-button" href="{% url 'rentals:staff_maintenance' %}">Назад</a></div></form>
+{% endblock %}

@@ -292,3 +292,10 @@ class ContactRequestAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+def administrator_access(request):
+    """Сотрудники работают в кабинете сайта, админка доступна суперпользователю."""
+    return request.user.is_active and request.user.is_superuser
+
+
+admin.site.has_permission = administrator_access
