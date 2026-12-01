@@ -1,30 +1,111 @@
 {% extends 'base.html' %}
-{% block title %}Подтверждение бронирования{% endblock %}
+
+{% block title %}
+    Подтверждение бронирования
+{% endblock %}
+
 {% block content %}
-<a class="back" href="{% url 'rentals:car_detail' car.pk %}">← К автомобилю</a>
+<a
+    class="back"
+    href="{% url 'rentals:car_detail' car.pk %}"
+>
+    ← К автомобилю
+</a>
+
 <h1>Подтверждение бронирования</h1>
+
 <div class="split">
     <section class="card summary">
         <h2>{{ car.brand }} {{ car.model }}</h2>
-        <span class="plate">{{ car.license_plate }}</span>
-        {% if car.image %}<img class="img-fluid rounded mt-3" src="{{ car.image.url }}" alt="{{ car.brand }} {{ car.model }}">{% endif %}
-        <div class="money">{{ car.price_per_hour|floatformat:"2" }} ₽<small> / час</small></div>
-        <p><strong>{{ effective_daily_rate|floatformat:"2" }} ₽ / сутки</strong></p>
-        <p>Полные сутки оплачиваются по суточному тарифу. Остаток часов округляется вверх; его стоимость не превышает ещё одних суток.</p>
-        <p>Ограничение стоимости не увеличивает срок аренды.</p>
-        {% if not car.price_per_day %}<p>Суточный тариф пока равен стоимости 24 часов.</p>{% endif %}
+
+        <span class="plate">
+            {{ car.license_plate }}
+        </span>
+
+        {% if car.image %}
+        <img
+            class="img-fluid rounded mt-3"
+            src="{{ car.image.url }}"
+            alt="{{ car.brand }} {{ car.model }}"
+        >
+        {% endif %}
+
+        <div class="money">
+            {{ car.price_per_hour|floatformat:"2" }} ₽
+            <small>/ час</small>
+        </div>
+
+        <p>
+            <strong>
+                {{ effective_daily_rate|floatformat:"2" }} ₽ / сутки
+            </strong>
+        </p>
+
+        <p>
+            Полные сутки оплачиваются по суточному тарифу.
+            Остаток часов округляется вверх;
+            его стоимость не превышает ещё одних суток.
+        </p>
+
+        <p>
+            Ограничение стоимости не увеличивает срок аренды.
+        </p>
+
+        {% if not car.price_per_day %}
+        <p>
+            Суточный тариф пока равен стоимости 24 часов.
+        </p>
+        {% endif %}
     </section>
+
     <div class="card form-card">
         <h2>Период аренды</h2>
-        <p>От 1 часа до 14 суток. Время Екатеринбурга (UTC+5).</p>
-        {% for error in date_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+
+        <p>
+            От 1 часа до 14 суток.
+            Время Екатеринбурга (UTC+5).
+        </p>
+
+        {% for error in date_errors %}
+        <div class="alert alert-danger" role="alert">
+            {{ error }}
+        </div>
+        {% endfor %}
+
         <form method="post">
             {% csrf_token %}
+
+            {% include 'rentals/partials/availability_calendar.html' %}
+
             {% include 'partials/form.html' %}
-            <button class="btn btn-outline-secondary" type="submit" name="action" value="preview">Пересчитать без создания брони</button>
-            {% if quote %}{% include 'rentals/partials/price_quote.html' %}{% endif %}
-            <p class="muted mt-3">После изменения дат нажмите «Пересчитать». При подтверждении сервер заново проверит доступность и стоимость.</p>
-            <button class="btn btn-primary" type="submit" name="action" value="book">Подтвердить бронирование</button>
+
+            <button
+                class="btn btn-outline-secondary"
+                type="submit"
+                name="action"
+                value="preview"
+            >
+                Пересчитать без создания брони
+            </button>
+
+            {% if quote %}
+                {% include 'rentals/partials/price_quote.html' %}
+            {% endif %}
+
+            <p class="muted mt-3">
+                После изменения дат нажмите «Пересчитать».
+                При подтверждении сервер заново проверит
+                доступность и стоимость.
+            </p>
+
+            <button
+                class="btn btn-primary"
+                type="submit"
+                name="action"
+                value="book"
+            >
+                Подтвердить бронирование
+            </button>
         </form>
     </div>
 </div>

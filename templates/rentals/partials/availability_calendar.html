@@ -1,0 +1,727 @@
+<style>
+.av-calendar {
+    margin: 20px 0;
+    padding: 16px;
+    border: 1px solid #dce7e5;
+    border-radius: 14px;
+    background: #fff;
+    color: #18313a;
+    font-size: 13px;
+}
+
+.av-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.av-calendar button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.av-toolbar button {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #dce7e5;
+    border-radius: 8px;
+    background: #f6faf9;
+}
+
+.av-calendar button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.av-week,
+.av-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.av-week {
+    margin-bottom: 7px;
+    text-align: center;
+    color: #70817e;
+    font-size: 11px;
+}
+
+.av-day {
+    min-height: 39px;
+    padding: 5px 0;
+    border: 2px solid transparent;
+    border-radius: 7px;
+    background: #e5f5ed;
+    color: #225d47;
+}
+
+.av-day.av-partial {
+    background: #fff0d3;
+    color: #80580c;
+}
+
+.av-day.av-busy,
+.av-day.av-blocked {
+    background: #fbe5e2;
+    color: #993d35;
+}
+
+.av-day[aria-pressed="true"] {
+    border-color: #087e6c;
+}
+
+.av-day small {
+    display: block;
+    font-size: 9px;
+    line-height: 1;
+}
+
+.av-legend {
+    margin: 12px 0;
+    color: #657772;
+    font-size: 11px;
+}
+
+.av-notice {
+    margin: 12px 0;
+    color: #735721;
+}
+
+.av-detail {
+    padding-top: 12px;
+    border-top: 1px solid #e6eeeb;
+}
+
+.av-detail ul {
+    padding-left: 18px;
+    margin: 8px 0 12px;
+}
+
+.av-hours {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin: 12px 0;
+}
+
+.av-hours button,
+.av-shortcuts button,
+.av-retry {
+    padding: 7px;
+    border: 1px solid #cfe2db;
+    border-radius: 7px;
+    background: #f1f8f5;
+    color: #215f4c;
+}
+
+.av-hours button[aria-pressed="true"] {
+    background: #153d35;
+    color: #fff;
+}
+
+.av-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 14px;
+}
+
+.av-calendar button:focus-visible {
+    outline: 3px solid #00a98e;
+    outline-offset: 2px;
+}
+
+.av-feedback {
+    margin: 10px 0;
+    color: #526b64;
+}
+
+.av-calendar [hidden] {
+    display: none !important;
+}
+</style>
+
+<div
+    class="av-calendar"
+    data-url="{% url 'rentals:car_availability' car.pk %}"
+>
+    <div class="av-toolbar">
+        <button
+            type="button"
+            data-move="-1"
+            aria-label="Предыдущий месяц"
+        >
+            ←
+        </button>
+
+        <strong class="av-title">
+            Занятость автомобиля
+        </strong>
+
+        <button
+            type="button"
+            data-move="1"
+            aria-label="Следующий месяц"
+        >
+            →
+        </button>
+    </div>
+
+    <p>
+        Выберите день, затем час начала.
+        Время Екатеринбурга (UTC+5).
+    </p>
+
+    <div class="av-week" aria-hidden="true">
+        <span>Пн</span>
+        <span>Вт</span>
+        <span>Ср</span>
+        <span>Чт</span>
+        <span>Пт</span>
+        <span>Сб</span>
+        <span>Вс</span>
+    </div>
+
+    <div class="av-grid" aria-label="Дни месяца"></div>
+
+    <p class="av-legend">
+        Зелёный — свободно ·
+        Жёлтый — заняты отдельные часы ·
+        Красный — недоступно ·
+        ТО — обслуживание.
+    </p>
+
+    <p
+        class="av-notice"
+        role="status"
+        aria-live="polite"
+    ></p>
+
+    <button
+        type="button"
+        class="av-retry"
+        hidden
+    >
+        Обновить календарь
+    </button>
+
+    <div class="av-detail"></div>
+
+    <div
+        class="av-shortcuts"
+        aria-label="Продолжительность аренды"
+    >
+        <button type="button" data-hours="1">
+            1 час
+        </button>
+
+        <button type="button" data-hours="3">
+            3 часа
+        </button>
+
+        <button type="button" data-hours="24">
+            Сутки
+        </button>
+    </div>
+
+    <p
+        class="av-feedback"
+        role="status"
+        aria-live="polite"
+    ></p>
+
+    <small>
+        Минимум 1 час, максимум 14 суток.
+        Даты можно изменить вручную.
+        После выбора пересчитайте стоимость.
+        Календарь не резервирует автомобиль.
+    </small>
+</div>
+
+<script>
+(() => {
+    const root = document.currentScript.previousElementSibling;
+
+    function init() {
+        const form = root.closest("form");
+
+        const start = form.querySelector(
+            '[name="start"], [name="start_time"]'
+        );
+
+        const end = form.querySelector(
+            '[name="end"], [name="end_time"]'
+        );
+
+        if (!start || !end) {
+            return;
+        }
+
+        const grid = root.querySelector(".av-grid");
+        const detail = root.querySelector(".av-detail");
+        const notice = root.querySelector(".av-notice");
+        const feedback = root.querySelector(".av-feedback");
+        const retry = root.querySelector(".av-retry");
+
+        let data;
+        let month = "";
+        let selected = "";
+        let sequence = 0;
+
+        const hourMs = 3600000;
+
+        function monthNumber(value) {
+            return (
+                Number(value.slice(0, 4)) * 12
+                + Number(value.slice(5, 7))
+            );
+        }
+
+        function instant(value) {
+            return Date.parse(value + data.offset);
+        }
+
+        function localValue(value) {
+            const formatter = new Intl.DateTimeFormat(
+                "sv-SE",
+                {
+                    timeZone: data.timezone,
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hourCycle: "h23"
+                }
+            );
+
+            const parts = Object.fromEntries(
+                formatter
+                    .formatToParts(new Date(value))
+                    .map(part => [part.type, part.value])
+            );
+
+            return (
+                `${parts.year}-${parts.month}-${parts.day}`
+                + `T${parts.hour}:${parts.minute}`
+            );
+        }
+
+        function changed() {
+            form.querySelectorAll(".car-quote").forEach(
+                element => {
+                    element.hidden = true;
+                }
+            );
+
+            feedback.textContent = (
+                "Даты изменены. Пересчитайте стоимость "
+                + "перед подтверждением."
+            );
+        }
+
+        function setPeriod(value, hours = 1) {
+            start.value = value;
+
+            end.value = localValue(
+                instant(value) + hours * hourMs
+            );
+
+            start.dispatchEvent(
+                new Event("input", {bubbles: true})
+            );
+
+            end.dispatchEvent(
+                new Event("input", {bubbles: true})
+            );
+
+            showDay(selected);
+        }
+
+        function showDay(key) {
+            selected = key;
+
+            grid.querySelectorAll("[data-date]").forEach(
+                button => {
+                    button.setAttribute(
+                        "aria-pressed",
+                        String(button.dataset.date === key)
+                    );
+                }
+            );
+
+            detail.replaceChildren();
+
+            const day = data.days.find(
+                item => item.date === key
+            );
+
+            if (!day) {
+                return;
+            }
+
+            const heading = document.createElement("strong");
+
+            heading.textContent = (
+                "Занятость "
+                + key.split("-").reverse().join(".")
+            );
+
+            detail.append(heading);
+
+            const list = document.createElement("ul");
+
+            if (!day.slots.length) {
+                const item = document.createElement("li");
+
+                item.textContent = (
+                    data.blocked || "Занятых интервалов нет."
+                );
+
+                list.append(item);
+            }
+
+            day.slots.forEach(slot => {
+                const item = document.createElement("li");
+
+                const finish = (
+                    slot.end.slice(0, 10) !== key
+                        ? "24:00"
+                        : slot.end.slice(11, 16)
+                );
+
+                const label = (
+                    slot.kind === "maintenance"
+                        ? "ТО: "
+                        : "Аренда: "
+                );
+
+                item.textContent = (
+                    label
+                    + slot.start.slice(11, 16)
+                    + "–"
+                    + finish
+                );
+
+                list.append(item);
+            });
+
+            detail.append(list);
+
+            const label = document.createElement("p");
+            label.textContent = "Начало аренды на 1 час:";
+            detail.append(label);
+
+            const hours = document.createElement("div");
+            hours.className = "av-hours";
+
+            for (let hour = 0; hour < 24; hour++) {
+                const value = (
+                    key
+                    + "T"
+                    + String(hour).padStart(2, "0")
+                    + ":00"
+                );
+
+                const intervalStart = instant(value);
+                const intervalEnd = intervalStart + hourMs;
+
+                const busy = day.slots.some(slot => (
+                    Date.parse(slot.start) < intervalEnd
+                    && Date.parse(slot.end) > intervalStart
+                ));
+
+                const button = document.createElement(
+                    "button"
+                );
+
+                button.type = "button";
+                button.textContent = value.slice(11);
+
+                button.disabled = (
+                    Boolean(data.blocked)
+                    || intervalStart <= Date.now()
+                    || busy
+                );
+
+                button.title = (
+                    busy
+                        ? "Этот час занят"
+                        : "Выбрать начало на "
+                            + button.textContent
+                );
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(start.value === value)
+                );
+
+                button.addEventListener(
+                    "click",
+                    () => setPeriod(value)
+                );
+
+                hours.append(button);
+            }
+
+            detail.append(hours);
+        }
+
+        async function load(value = "") {
+            const token = ++sequence;
+
+            grid.replaceChildren();
+            detail.replaceChildren();
+
+            notice.textContent = "Загрузка занятости…";
+            retry.hidden = true;
+
+            root.querySelectorAll("[data-move]").forEach(
+                button => {
+                    button.disabled = true;
+                }
+            );
+
+            try {
+                const url = new URL(
+                    root.dataset.url,
+                    location.origin
+                );
+
+                if (value) {
+                    url.searchParams.set("month", value);
+                }
+
+                const response = await fetch(
+                    url,
+                    {
+                        cache: "no-store",
+                        headers: {
+                            Accept: "application/json"
+                        }
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Calendar unavailable");
+                }
+
+                const result = await response.json();
+
+                if (token !== sequence) {
+                    return;
+                }
+
+                data = result;
+                month = data.month;
+
+                notice.textContent = data.blocked;
+
+                root.querySelector(".av-title").textContent = (
+                    new Intl.DateTimeFormat(
+                        "ru-RU",
+                        {
+                            month: "long",
+                            year: "numeric",
+                            timeZone: "UTC"
+                        }
+                    ).format(
+                        new Date(
+                            month + "-01T00:00:00Z"
+                        )
+                    )
+                );
+
+                const offset = (
+                    (
+                        new Date(
+                            month + "-01T00:00:00Z"
+                        ).getUTCDay()
+                        + 6
+                    ) % 7
+                );
+
+                for (let index = 0; index < offset; index++) {
+                    grid.append(
+                        document.createElement("span")
+                    );
+                }
+
+                data.days.forEach(day => {
+                    const button = document.createElement(
+                        "button"
+                    );
+
+                    button.type = "button";
+
+                    button.className = (
+                        "av-day av-" + day.state
+                    );
+
+                    button.dataset.date = day.date;
+
+                    button.textContent = String(
+                        Number(day.date.slice(-2))
+                    );
+
+                    button.disabled = (
+                        day.date < data.today
+                    );
+
+                    const states = {
+                        free: "свободно",
+                        partial: "есть занятые часы",
+                        busy: "занят весь день",
+                        blocked: "недоступно"
+                    };
+
+                    button.setAttribute(
+                        "aria-label",
+                        day.date + ": " + states[day.state]
+                    );
+
+                    if (
+                        day.slots.some(
+                            slot => slot.kind === "maintenance"
+                        )
+                    ) {
+                        const marker = document.createElement(
+                            "small"
+                        );
+
+                        marker.textContent = "ТО";
+                        button.append(marker);
+                    }
+
+                    button.addEventListener(
+                        "click",
+                        () => showDay(day.date)
+                    );
+
+                    grid.append(button);
+                });
+
+                const preferred = start.value.slice(0, 10);
+
+                let initialDay;
+
+                if (
+                    data.days.some(
+                        day => (
+                            day.date === preferred
+                            && day.date >= data.today
+                        )
+                    )
+                ) {
+                    initialDay = preferred;
+                } else if (
+                    month === data.today.slice(0, 7)
+                ) {
+                    initialDay = data.today;
+                } else {
+                    initialDay = data.days[0].date;
+                }
+
+                showDay(initialDay);
+
+                const distance = (
+                    monthNumber(month)
+                    - monthNumber(data.today.slice(0, 7))
+                );
+
+                root.querySelector(
+                    '[data-move="-1"]'
+                ).disabled = distance <= 0;
+
+                root.querySelector(
+                    '[data-move="1"]'
+                ).disabled = distance >= 12;
+            } catch (error) {
+                if (token !== sequence) {
+                    return;
+                }
+
+                notice.textContent = (
+                    "Не удалось загрузить календарь. "
+                    + "Повторите или введите даты вручную."
+                );
+
+                retry.hidden = false;
+            }
+        }
+
+        root.querySelectorAll("[data-move]").forEach(
+            button => {
+                button.addEventListener("click", () => {
+                    const next = new Date(
+                        month + "-01T00:00:00Z"
+                    );
+
+                    next.setUTCMonth(
+                        next.getUTCMonth()
+                        + Number(button.dataset.move)
+                    );
+
+                    load(
+                        next.toISOString().slice(0, 7)
+                    );
+                });
+            }
+        );
+
+        root.querySelectorAll("[data-hours]").forEach(
+            button => {
+                button.addEventListener("click", () => {
+                    if (
+                        !data
+                        || !start.value
+                        || !Number.isFinite(
+                            instant(start.value)
+                        )
+                    ) {
+                        feedback.textContent = (
+                            "Сначала выберите дату "
+                            + "и время начала."
+                        );
+
+                        return;
+                    }
+
+                    if (data.blocked) {
+                        feedback.textContent = data.blocked;
+                        return;
+                    }
+
+                    setPeriod(
+                        start.value,
+                        Number(button.dataset.hours)
+                    );
+                });
+            }
+        );
+
+        [start, end].forEach(field => {
+            field.addEventListener("input", changed);
+        });
+
+        retry.addEventListener(
+            "click",
+            () => load(month)
+        );
+
+        load();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            init
+        );
+    } else {
+        init();
+    }
+})();
+</script>
