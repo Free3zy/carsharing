@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from .models import Car, Maintenance, Rental, StatusLog
 from .rules import check_booking
+from .pricing import calculate_price
 
 
 @transaction.atomic
@@ -15,11 +16,16 @@ def book(user, car_id, start, end):
     # BEGIN IMMEDIATE в SQLite выполняется до чтения машины и повторной проверки.
     car = Car.objects.get(pk=car_id)
     check_booking(user, car, start, end)
-    whole_hours, remainder = divmod(end - start, timedelta(hours=1))
-    billed_hours = whole_hours + int(bool(remainder))
+    quote = calculate_price(car.price_per_hour, start, end, car.price_per_day)
     rental = Rental.objects.create(
         user=user, car=car, start_time=start, end_time=end,
-        hourly_rate=car.price_per_hour, total_price=car.price_per_hour * billed_hours,
+        hourly_rate=quote["hourly_rate"], daily_rate=quote["daily_rate"],
+        billed_hours=quote["hours"], full_days=quote["full_days"],
+        remaining_hours=quote["remaining_hours"], days_price=quote["days_price"],
+        remainder_price=quote["remainder_price"], remainder_capped=quote["remainder_capped"],
+        base_price=quote["base_price"], discount_percent=quote["discount_percent"],
+        discount_amount=quote["discount_amount"], total_price=quote["total"],
+        pricing_method=quote["pricing_method"],
     )
     StatusLog.objects.create(rental=rental, old_status="", new_status=rental.status, changed_by=user)
     return rental
@@ -29,6 +35,8 @@ def check_pickup(rental):
     now = timezone.now()
     if rental.start_time > now:
         raise ValidationError("Время выдачи ещё не наступило.")
+    if rental.end_time <= now:
+        raise ValidationError("Период бронирования уже закончился. Выдача невозможна.")
     if not rental.car.is_enabled:
         raise ValidationError("Автомобиль отключён.")
     if rental.car.maintenance.filter(is_cancelled=False, start_time__lte=now, end_time__gt=now).exists():

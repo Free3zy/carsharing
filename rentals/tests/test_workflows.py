@@ -65,12 +65,12 @@ class Workflows(TestCase):
 
     def test_duration_and_past(self):
         for start, end in [(self.t, self.t), (self.t, self.t - HOUR), (self.t, self.t + 59 * MIN),
-                           (self.t, self.t + timedelta(days=7) + MIN), (self.t - timedelta(days=2), self.t)]:
+                           (self.t, self.t + timedelta(days=14) + MIN), (self.t - timedelta(days=2), self.t)]:
             form = BookingForm({"start_time": start, "end_time": end}, car=self.car, user=self.a)
             with self.subTest(start=start, end=end):
                 self.assertFalse(form.is_valid())
-        r = book(self.a, self.car.pk, self.t, self.t + timedelta(days=7))
-        self.assertEqual(r.total_price, 168 * 450)
+        r = book(self.a, self.car.pk, self.t, self.t + timedelta(days=14))
+        self.assertEqual(r.total_price, Decimal("128520.00"))
 
     def test_anonymous_disabled_and_history(self):
         self.assertEqual(self.client.get(reverse("rentals:book", args=[self.car.pk])).status_code, 302)

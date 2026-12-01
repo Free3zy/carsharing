@@ -1,16 +1,48 @@
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
+
+
+def get_safe_next(request):
+    if request.method == "POST":
+        next_url = request.POST.get("next", "")
+    else:
+        next_url = request.GET.get("next", "")
+
+    if next_url and url_has_allowed_host_and_scheme(
+        url=next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return next_url
+
+    return reverse("rentals:fleet")
 
 
 @require_http_methods(["GET", "POST"])
 def register(request):
+    next_url = get_safe_next(request)
+
     if request.user.is_authenticated:
-        return redirect("rentals:fleet")
-    form = UserCreationForm(request.POST if request.method == "POST" else None)
+        return redirect(next_url)
+
+    form = UserCreationForm(
+        request.POST if request.method == "POST" else None
+    )
+
     if request.method == "POST" and form.is_valid():
-        # Штатная форма хеширует пароль и не принимает признаки сотрудника.
-        login(request, form.save())
-        return redirect("rentals:fleet")
-    return render(request, "accounts/register.html", {"form": form})
+        user = form.save()
+        login(request, user)
+        return redirect(next_url)
+
+    return render(
+        request,
+        "accounts/register.html",
+        {
+            "form": form,
+            "next": next_url,
+        },
+    )

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Заявка принята{% endblock %}
+
+{% block content %}
+<div class="contact-success-box">
+    <span class="contact-success-icon" aria-hidden="true">✓</span>
+
+    <h1>Заявка принята</h1>
+
+    <p>
+        Сотрудник свяжется с вами по указанному телефону,
+        чтобы уточнить пожелания.
+    </p>
+
+    <a class="car-secondary-button" href="{% url 'rentals:fleet' %}">
+        Вернуться к автомобилям
+    </a>
+</div>
+{% endblock %}

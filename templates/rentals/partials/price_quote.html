@@ -1,0 +1,23 @@
+<section class="car-quote card p-3 mt-3" aria-label="Предварительный расчёт" role="status">
+    <p>Продолжительность: <strong>{{ quote.duration_label }}</strong></p>
+    {% if quote.full_days %}
+        <p>Полные сутки: {{ quote.full_days }} × {{ quote.daily_rate|floatformat:"2" }} ₽ = <strong>{{ quote.days_price|floatformat:"2" }} ₽</strong></p>
+    {% endif %}
+    {% if quote.remaining_hours %}
+        <p>Остаток: {{ quote.remaining_hours }} оплачиваемых ч × {{ quote.hourly_rate|floatformat:"2" }} ₽ = {{ quote.hourly_remainder|floatformat:"2" }} ₽.</p>
+        {% if quote.remainder_capped %}
+            <p>Применён суточный предел: <strong>{{ quote.remainder_price|floatformat:"2" }} ₽</strong> за остаток. Время возврата не меняется.</p>
+        {% else %}
+            <p>Стоимость остатка: <strong>{{ quote.remainder_price|floatformat:"2" }} ₽</strong>.</p>
+        {% endif %}
+    {% endif %}
+    <p>Стоимость без скидки: <strong>{{ quote.base_price|floatformat:"2" }} ₽</strong></p>
+    {% if quote.discount_percent %}
+        <p>Скидка за длительность: {{ quote.discount_percent|floatformat:"-2" }}% — {{ quote.discount_amount|floatformat:"2" }} ₽.</p>
+    {% else %}
+        <p>Скидка за длительность: 0%.</p>
+    {% endif %}
+    <p class="fs-4"><strong>Итого: {{ quote.total|floatformat:"2" }} ₽</strong></p>
+    {% if quote.daily_rate_fallback %}<p class="muted">Суточный тариф пока равен стоимости 24 часов.</p>{% endif %}
+    <small>Расчёт предварительный. Доступность и тарифы повторно проверяются при создании брони. Скидка определяется по выбранной длительности до округления часов.</small>
+</section>

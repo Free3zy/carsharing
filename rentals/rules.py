@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .models import Rental
+from .pricing import check_duration
 
 OCCUPYING = (Rental.Status.BOOKED, Rental.Status.ACTIVE)
 
@@ -23,10 +24,7 @@ def check_booking(user, car, start, end):
         raise ValidationError("Приём новых броней для автомобиля отключён.")
     if start < now:
         raise ValidationError("Начало аренды уже прошло.")
-    if end <= start:
-        raise ValidationError("Окончание должно быть позже начала.")
-    if not timedelta(hours=1) <= end - start <= timedelta(days=7):
-        raise ValidationError("Продолжительность аренды — от 1 часа до 7 суток.")
+    check_duration(start, end)
     if car.rentals.filter(status=Rental.Status.ACTIVE, end_time__lte=now).exists():
         raise ValidationError("Автомобиль не вернули вовремя. Бронирование откроется после возврата.")
     period = overlap(start, end)

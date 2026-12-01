@@ -59,3 +59,6 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "rentals:fleet"
 LOGOUT_REDIRECT_URL = "rentals:fleet"
+# Загруженные фотографии автомобилей.
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"

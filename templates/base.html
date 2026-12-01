@@ -1,15 +1,179 @@
-{% load static %}<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Автопарк{% endblock %} · Городской ход</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-<link rel="stylesheet" href="{% static 'site.css' %}"></head>
-<body><header><nav class="wrap site-nav" aria-label="Главное меню">
-<a class="wordmark" href="{% url 'rentals:fleet' %}"><span aria-hidden="true" class="mark">↗</span> Городской ход</a>
-<div class="links"><a href="{% url 'rentals:fleet' %}">Автопарк</a>
-{% if user.is_authenticated %}<a href="{% url 'rentals:mine' %}">Мои аренды</a>{% if user.is_staff %}<a href="{% url 'admin:index' %}">Администрирование</a>{% endif %}
-<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="nav-action">Выйти</button></form>
-{% else %}<a href="{% url 'accounts:login' %}">Войти</a><a href="{% url 'accounts:register' %}">Регистрация</a>{% endif %}</div></nav></header>
-<main class="wrap">{% for message in messages %}<div class="alert alert-success" role="status">{{ message }}</div>{% endfor %}
-{% block content %}{% endblock %}</main>
-<footer><div class="wrap foot"><span>Городской ход · Каршеринг</span><span>Время Екатеринбурга (UTC+5)</span></div></footer>
-</body></html>
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>{% block title %}Автопарк{% endblock %} · Городской ход</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+        crossorigin="anonymous"
+    >
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'site.css' %}?v=11"
+    >
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="{% if fleet_page %}catalog-page{% endif %}">
+
+    <!-- Декоративный фон: не мешает нажатию кнопок. -->
+    <div class="site-pattern" aria-hidden="true">
+        <div class="site-pattern-layer">
+            {% for row in "123456789012" %}
+                <div class="site-pattern-row">
+                    <span class="site-pattern-brand">
+                        Городской ход
+                    </span>
+
+                    <span class="site-pattern-slogan">
+                        Твой город. Твои правила
+                    </span>
+
+                    <span class="site-pattern-brand">
+                        Городской ход
+                    </span>
+
+                    <span class="site-pattern-slogan">
+                        Твой город. Твои правила
+                    </span>
+
+                    <span class="site-pattern-brand">
+                        Городской ход
+                    </span>
+
+                    <span class="site-pattern-slogan">
+                        Твой город. Твои правила
+                    </span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <header>
+        <nav class="wrap site-nav" aria-label="Главное меню">
+            <a
+                class="wordmark"
+                href="{% url 'rentals:fleet' %}"
+            >
+                <span class="mark" aria-hidden="true">↗</span>
+                Городской ход
+            </a>
+
+            <div class="links">
+                <a
+                    href="{% url 'rentals:fleet' %}"
+                    {% if request.resolver_match.url_name == 'fleet' %}aria-current="page"{% endif %}
+                >
+                    Автопарк
+                </a>
+
+                <a
+                    href="{% url 'rentals:contact_request' %}"
+                    {% if request.resolver_match.url_name == 'contact_request' %}aria-current="page"{% endif %}
+                >
+                    Оставить заявку
+                </a>
+
+                {% if user.is_authenticated %}
+                    <a
+                        href="{% url 'rentals:mine' %}"
+                        {% if request.resolver_match.url_name == 'mine' %}aria-current="page"{% endif %}
+                    >
+                        Мои аренды
+                    </a>
+
+                    {% if user.is_staff %}
+                        <a href="{% url 'admin:index' %}">
+                            Администрирование
+                        </a>
+                    {% endif %}
+
+                    <span class="site-user">
+                        {{ user.username }}
+                    </span>
+
+                    <form
+                        method="post"
+                        action="{% url 'accounts:logout' %}"
+                    >
+                        {% csrf_token %}
+
+                        <button class="nav-action" type="submit">
+                            Выйти
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">
+                        Войти
+                    </a>
+
+                    <a href="{% url 'accounts:register' %}?next={{ request.get_full_path|urlencode }}">
+                        Регистрация
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main
+        id="main-content"
+        class="{% if fleet_page %}catalog-main{% else %}wrap{% endif %}"
+    >
+        {% if messages %}
+            <div class="{% if fleet_page %}wrap{% endif %}">
+                {% for message in messages %}
+                    <div
+                        class="alert {% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}alert-danger{% elif message.level == DEFAULT_MESSAGE_LEVELS.WARNING %}alert-warning{% elif message.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}alert-success{% else %}alert-info{% endif %}"
+                        role="{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}alert{% else %}status{% endif %}"
+                    >
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="wrap foot">
+            <span>
+                Городской ход · Каршеринг · {% now "Y" %}
+            </span>
+
+            <a
+                class="text-link"
+                href="{% url 'rentals:contact_request' %}"
+            >
+                Помощь с выбором автомобиля
+            </a>
+
+            <span>
+                Время Екатеринбурга (UTC+5)
+            </span>
+        </div>
+    </footer>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

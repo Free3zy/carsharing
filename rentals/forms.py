@@ -1,4 +1,7 @@
 from django import forms
+from django.core.exceptions import ValidationError
+from django.utils import timezone
+from .pricing import check_duration
 
 from .models import Maintenance
 from .rules import check_booking, check_maintenance
@@ -16,8 +19,16 @@ class BookingForm(forms.Form):
 
     def clean(self):
         data = super().clean()
-        if data.get("start_time") and data.get("end_time"):
-            check_booking(self.user, self.car, data["start_time"], data["end_time"])
+        start, end = data.get("start_time"), data.get("end_time")
+        if start and end:
+            if start < timezone.now():
+                self.add_error("start_time", "Начало аренды уже прошло.")
+            try:
+                check_duration(start, end)
+            except ValidationError as error:
+                self.add_error("end_time", error)
+            if not self.errors:
+                check_booking(self.user, self.car, start, end)
         return data
 
 
