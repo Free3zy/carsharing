@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body_class %}customer-console-page customer-forms-page{% endblock %}
+{% block main_class %}customer-console-main{% endblock %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'rentals/customer-console.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'accounts/customer-forms.css' %}?v=1">
+{% endblock %}
+{% block content %}
+<div class="cr-shell">
+    <aside class="cr-sidebar" aria-label="Меню сайта">
+        <p class="cr-menu-caption">{% if user.is_authenticated %}Личный кабинет{% else %}Городской ход{% endif %}</p>
+        <nav class="cr-nav" aria-label="Разделы сайта">
+            {% if user.is_authenticated %}
+            <a href="{% url 'rentals:mine' %}">Мои аренды</a>
+            <a href="{% url 'accounts:profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>Мои данные</a>
+            {% endif %}
+            <a href="{% url 'rentals:fleet' %}">Автопарк</a>
+            <a href="{% url 'rentals:contact_request' %}" {% if request.resolver_match.url_name == 'contact_request' %}aria-current="page"{% endif %}>Оставить заявку</a>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">Войти</a>
+            <a href="{% url 'accounts:register' %}?next={{ request.get_full_path|urlencode }}">Регистрация</a>
+            {% endif %}
+        </nav>
+    </aside>
+    <div class="cr-content">
+        <section class="rental-workspace cr-workspace cr-forms-workspace">
+            {% block customer_content %}{% endblock %}
+        </section>
+    </div>
+</div>
+{% endblock %}

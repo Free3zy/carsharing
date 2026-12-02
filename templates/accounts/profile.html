@@ -1,13 +1,12 @@
-{% extends 'base.html' %}
+{% extends 'accounts/customer_layout.html' %}
 {% block title %}Мои данные{% endblock %}
-{% block content %}
-<section class="rental-workspace">
+{% block customer_content %}
 <header class="workspace-heading"><div><p class="workspace-eyebrow">Личный кабинет · Проверка клиента</p><h1>Мои данные</h1><p>Укажите ФИО, телефон, email и загрузите паспорт и лицевую сторону удостоверения.</p></div><span class="rental-badge check-{{ profile.status }}">{{ profile.get_status_display }}</span></header>
-<div class="verification-grid">
+<div class="verification-grid cr-profile-grid">
 <div>
     <section class="workspace-surface workspace-section verification-summary">
         <h2>Доступ к бронированию</h2>
-        {% if profile.can_book %}<p class="verification-state good">✓ Данные подтверждены</p><p>Можно выбирать и бронировать автомобили. При получении сотрудник сверит оригиналы документов.</p>{% if next %}<a class="workspace-button primary" href="{{ next }}">Продолжить бронирование →</a>{% else %}<a class="workspace-button primary" href="{% url 'rentals:fleet' %}">Выбрать автомобиль →</a>{% endif %}
+        {% if profile.can_book %}<p class="verification-state good">Данные подтверждены</p><p>Можно выбирать и бронировать автомобили. При получении сотрудник сверит оригиналы документов.</p>{% if next %}<a class="workspace-button primary" href="{{ next }}">Продолжить бронирование →</a>{% else %}<a class="workspace-button primary" href="{% url 'rentals:fleet' %}">Выбрать автомобиль →</a>{% endif %}
         {% elif profile.status == 'pending' %}<p class="verification-state pending">Данные проверяет сотрудник</p><p>Пока доступны каталог, календарь, расчёт стоимости и заявка на консультацию. Бронирование откроется после подтверждения.</p>
         {% elif profile.status == 'rejected' %}<p class="verification-state bad">Нужны исправления</p><p>Исправьте замечания и отправьте данные повторно.</p>
         {% elif profile.status == 'approved' %}<p class="verification-state bad">Дополните данные для бронирования</p><p>Проверьте комплект документов и срок удостоверения. Нужны паспорт и лицевая сторона удостоверения. Дополните профиль и отправьте его на проверку.</p>
@@ -29,5 +28,4 @@
     <button class="workspace-button primary" type="submit">Отправить на проверку →</button>
 </form>
 </div>
-</section>
 {% endblock %}

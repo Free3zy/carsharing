@@ -1,69 +1,53 @@
-{% extends 'base.html' %}
-
+{% extends 'accounts/customer_layout.html' %}
 {% block title %}Оставить заявку{% endblock %}
-
-{% block content %}
-<div class="contact-page">
-    <a class="back" href="{% url 'rentals:fleet' %}">
-        ← Автопарк
-    </a>
-
-    <h1>Поможем подобрать автомобиль</h1>
-
-    <p class="contact-intro">
-        Необязательно выбирать машину и точные даты.
-        Оставьте телефон и расскажите, что вам нужно.
-    </p>
-
-    <div class="contact-form-box">
-        <form method="post">
-            {% csrf_token %}
-
-            {% if form.non_field_errors %}
-            <div class="alert alert-danger" role="alert">
-                {{ form.non_field_errors }}
-            </div>
-            {% endif %}
-
-            {% for hidden in form.hidden_fields %}
-                {{ hidden }}
-
-                {% if hidden.errors %}
-                <div class="alert alert-danger" role="alert">
-                    {{ hidden.errors }}
-                </div>
-                {% endif %}
-            {% endfor %}
-
-            {% for field in form.visible_fields %}
-            <div class="car-period-field">
-                <label for="{{ field.id_for_label }}">
-                    {{ field.label }}
-                    {% if field.field.required %}*{% endif %}
-                </label>
-
-                {{ field }}
-
-                {% if field.help_text %}
-                <small class="muted">{{ field.help_text }}</small>
-                {% endif %}
-
-                {% if field.errors %}
-                <div class="warning" role="alert">
-                    {{ field.errors }}
-                </div>
-                {% endif %}
-            </div>
-            {% endfor %}
-
-            <button class="car-book-button" type="submit">
-                Отправить заявку
-            </button>
-        </form>
-
-        <p class="car-panel-note">
-            Заявка не является бронированием и не резервирует автомобиль.
-        </p>
+{% block customer_content %}
+<header class="workspace-heading">
+    <div>
+        <p class="workspace-eyebrow">Городской ход · Подбор автомобиля</p>
+        <h1>Оставить заявку</h1>
+        <p>Расскажите о поездке — сотрудник поможет подобрать автомобиль.</p>
+    </div>
+    <a class="workspace-button" href="{% url 'rentals:fleet' %}">Открыть автопарк</a>
+</header>
+<div class="cr-contact-grid">
+    <form method="post" class="workspace-surface workspace-section cr-contact-form">
+        {% csrf_token %}
+        <h2>Как с вами связаться</h2>
+        <p class="workspace-muted">Поля со звёздочкой обязательны для заполнения.</p>
+        {% if form.non_field_errors %}
+        <div class="workspace-errors" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for hidden in form.hidden_fields %}
+            {{ hidden }}
+            {% if hidden.errors %}<div class="workspace-errors" role="alert">{{ hidden.errors }}</div>{% endif %}
+        {% endfor %}
+        {% for field in form.visible_fields %}
+        <div class="workspace-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+            {{ field }}
+            {% if field.help_text %}<p class="workspace-muted field-help">{{ field.help_text }}</p>{% endif %}
+            {% if field.errors %}<div class="workspace-errors" role="alert">{{ field.errors }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <button class="workspace-button primary" type="submit">Отправить заявку</button>
+        <p class="cr-form-footnote">Заявка не является бронированием и не резервирует автомобиль.</p>
+    </form>
+    <div class="cr-contact-aside">
+        <section class="workspace-surface workspace-section cr-contact-intro">
+            <p class="cr-card-caption">Подберём под вашу поездку</p>
+            <h2>Можно без машины<br>и точных дат</h2>
+            <p>Укажите пожелания: класс автомобиля, примерный период и что важно для поездки.</p>
+            <a class="workspace-button" href="{% url 'rentals:fleet' %}">Посмотреть автомобили</a>
+        </section>
+        <section class="workspace-surface workspace-section cr-process">
+            <h2>Что будет дальше</h2>
+            <ol>
+                <li><strong>Оставьте контакты</strong><p>Укажите имя, телефон и пожелания.</p></li>
+                <li><strong>Дождитесь ответа</strong><p>Сотрудник рассмотрит заявку и свяжется с вами.</p></li>
+                <li><strong>Выберите автомобиль</strong><p>Для бронирования войдите в аккаунт и подтвердите документы.</p></li>
+            </ol>
+            {% if user.is_authenticated %}<a class="workspace-text-link" href="{% url 'accounts:profile' %}">Перейти к моим данным</a>{% else %}<a class="workspace-text-link" href="{% url 'accounts:register' %}?next={% url 'accounts:profile' %}">Создать аккаунт</a>{% endif %}
+        </section>
     </div>
 </div>
 {% endblock %}
