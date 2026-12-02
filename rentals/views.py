@@ -1,3 +1,5 @@
+from accounts.verification import require_verified_client
+from django.urls import reverse
 from datetime import timedelta
 from urllib.parse import urlencode
 
@@ -109,7 +111,7 @@ def check_public_availability(user, car, start, end):
     """Предварительная проверка; она не создаёт и не резервирует бронь."""
 
     if user.is_authenticated:
-        check_booking(user, car, start, end)
+        check_booking(user, car, start, end, verify_client=False)
         return
 
     if not car.is_enabled:
@@ -218,6 +220,15 @@ def car_detail(request, car_id):
 @require_http_methods(["GET", "POST"])
 def book_car(request, car_id):
     car = get_object_or_404(Car, pk=car_id)
+    try:
+        require_verified_client(request.user)
+    except ValidationError as error:
+        messages.info(request, " ".join(error.messages))
+        next_url = request.get_full_path()
+        if request.method == "POST":
+            dates = {"start": request.POST.get("start_time", ""), "end": request.POST.get("end_time", "")}
+            next_url = reverse("rentals:book", args=[car.pk]) + "?" + urlencode(dates)
+        return redirect(reverse("accounts:profile") + "?" + urlencode({"next": next_url}))
 
     start = (
         timezone.localtime() + timedelta(hours=1)

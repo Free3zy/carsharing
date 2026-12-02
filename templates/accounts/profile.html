@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Мои данные{% endblock %}
+{% block content %}
+<section class="rental-workspace">
+<header class="workspace-heading"><div><p class="workspace-eyebrow">Личный кабинет · Проверка клиента</p><h1>Мои данные</h1><p>Укажите ФИО, телефон, email и загрузите паспорт и лицевую сторону удостоверения.</p></div><span class="rental-badge check-{{ profile.status }}">{{ profile.get_status_display }}</span></header>
+<div class="verification-grid">
+<div>
+    <section class="workspace-surface workspace-section verification-summary">
+        <h2>Доступ к бронированию</h2>
+        {% if profile.can_book %}<p class="verification-state good">✓ Данные подтверждены</p><p>Можно выбирать и бронировать автомобили. При получении сотрудник сверит оригиналы документов.</p>{% if next %}<a class="workspace-button primary" href="{{ next }}">Продолжить бронирование →</a>{% else %}<a class="workspace-button primary" href="{% url 'rentals:fleet' %}">Выбрать автомобиль →</a>{% endif %}
+        {% elif profile.status == 'pending' %}<p class="verification-state pending">Данные проверяет сотрудник</p><p>Пока доступны каталог, календарь, расчёт стоимости и заявка на консультацию. Бронирование откроется после подтверждения.</p>
+        {% elif profile.status == 'rejected' %}<p class="verification-state bad">Нужны исправления</p><p>Исправьте замечания и отправьте данные повторно.</p>
+        {% elif profile.status == 'approved' %}<p class="verification-state bad">Дополните данные для бронирования</p><p>Проверьте комплект документов и срок удостоверения. Нужны паспорт и лицевая сторона удостоверения. Дополните профиль и отправьте его на проверку.</p>
+        {% else %}<p class="verification-state pending">Сначала подтвердите данные</p><p>Это ручная проверка сотрудником. До её завершения создать бронь нельзя.</p>{% endif %}
+        {% if profile.review_comment %}<div class="verification-comment"><strong>Комментарий сотрудника</strong><p>{{ profile.review_comment|linebreaksbr }}</p></div>{% endif %}
+        {% if profile.submitted_at %}<p class="workspace-muted">Отправлено {{ profile.submitted_at|date:"d.m.Y H:i" }} · UTC+5</p>{% endif %}
+        {% if profile.passport_image %}<a class="workspace-text-link document-link" href="{% url 'accounts:client_document' profile.pk 'passport' %}">Скачать паспорт ↓</a>{% endif %}
+        {% if profile.document_front %}<a class="workspace-text-link document-link" href="{% url 'accounts:client_document' profile.pk 'front' %}">Скачать лицевую сторону ↓</a>{% endif %}
+    </section>
+    <section class="workspace-surface workspace-section verification-steps"><h2>Как проходит проверка</h2><ol><li>Вы указываете контакты, прикрепляете паспорт и лицевую сторону удостоверения.</li><li>Сотрудник вручную сверяет ФИО, фотографии и срок действия документов, затем принимает решение.</li><li>После подтверждения вы бронируете автомобиль.</li><li>При выдаче предъявляете оригиналы документов.</li></ol><p class="workspace-muted">Изменение данных или файлов требует повторной проверки. Файлы не публикуются в каталоге.</p></section>
+</div>
+<form method="post" enctype="multipart/form-data" class="workspace-surface workspace-section verification-form">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{{ form.revision }}
+    <h2>{% if profile.status == 'draft' %}Данные клиента{% else %}Обновить данные{% endif %}</h2>
+    <p class="workspace-muted">При изменении профиля доступ к новым броням приостанавливается до повторного подтверждения.</p>
+    {% if form.non_field_errors %}<div class="workspace-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form.visible_fields %}<div class="workspace-field"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>{{ field }}{% if field.help_text %}<p class="workspace-muted field-help">{{ field.help_text }}</p>{% endif %}{% if field.errors %}<div class="workspace-errors" role="alert">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+    {% if form.revision.errors %}<div class="workspace-errors" role="alert">Обновите страницу и повторите отправку.</div>{% endif %}
+    <button class="workspace-button primary" type="submit">Отправить на проверку →</button>
+</form>
+</div>
+</section>
+{% endblock %}

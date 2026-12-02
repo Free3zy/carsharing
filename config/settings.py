@@ -31,6 +31,7 @@ TEMPLATES = [{
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
         "rentals.access.role_context",
+        "accounts.verification.client_context",
     ]},
 }]
 WSGI_APPLICATION = "config.wsgi.application"

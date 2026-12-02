@@ -281,7 +281,7 @@
                     type="submit"
                     formaction="{% url 'rentals:book' car.pk %}"
                 >
-                    Забронировать
+                    {% if user.is_authenticated and not client_booking_ready %}Подтвердить данные{% else %}Забронировать{% endif %}
                 </button>
                 {% else %}
                 <p class="alert alert-warning">

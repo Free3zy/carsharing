@@ -6,6 +6,7 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef
 from django.utils import timezone
 
+from accounts.verification import require_verified_client
 from .models import Car, Maintenance, Rental, StatusLog
 from .rules import check_booking
 from .pricing import calculate_price
@@ -32,6 +33,7 @@ def book(user, car_id, start, end):
 
 
 def check_pickup(rental):
+    require_verified_client(rental.user, rental.end_time)
     now = timezone.now()
     if rental.start_time > now:
         raise ValidationError("Время выдачи ещё не наступило.")

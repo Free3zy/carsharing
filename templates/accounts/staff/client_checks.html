@@ -1,0 +1,7 @@
+{% extends 'rentals/staff/layout.html' %}
+{% block workspace_title %}Проверка клиентов{% endblock %}
+{% block workspace_content %}
+<form method="get" class="workspace-filters"><label>Состояние проверки<select name="status"><option value="">Все отправленные</option>{% for code, label in statuses %}{% if code != 'draft' %}<option value="{{ code }}" {% if status == code %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}</select></label><button class="workspace-button primary">Показать</button></form>
+<div class="workspace-stack">{% for profile in page_obj %}<article class="workspace-surface staff-rental-row"><div><small>{{ profile.user.username }} · {{ profile.submitted_at|date:"d.m.Y H:i" }}</small><strong>{{ profile.full_name }}</strong><small>{{ profile.phone }}</small></div><span class="rental-badge check-{{ profile.status }}">{{ profile.get_status_display }}</span>{% if perms.accounts.change_clientprofile %}<a class="workspace-button" href="{% url 'accounts:client_review' profile.pk %}">Открыть проверку →</a>{% endif %}</article>{% empty %}<div class="workspace-surface workspace-empty"><h2>Профилей для проверки нет</h2><p>Новые данные появятся после отправки клиентом.</p></div>{% endfor %}</div>
+{% include 'rentals/partials/pagination.html' %}
+{% endblock %}

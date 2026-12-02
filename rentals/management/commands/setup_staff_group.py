@@ -18,7 +18,11 @@ class Command(BaseCommand):
         if permissions.count() != len(STAFF_PERMISSIONS):
             raise CommandError("Сначала выполните python manage.py migrate")
         group, _ = Group.objects.get_or_create(name=STAFF_GROUP)
-        group.permissions.set(permissions)
+        client_permissions = Permission.objects.filter(
+            content_type__app_label="accounts", codename__in=("view_clientprofile", "change_clientprofile"))
+        if client_permissions.count() != 2:
+            raise CommandError("Сначала выполните python manage.py migrate")
+        group.permissions.set(list(permissions) + list(client_permissions))
         if options["username"]:
             try:
                 user = get_user_model().objects.get(username=options["username"])

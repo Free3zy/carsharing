@@ -1,3 +1,4 @@
+from accounts.test_helpers import approved_client
 from datetime import timedelta
 from decimal import Decimal
 from unittest.mock import patch
@@ -101,6 +102,7 @@ class HybridCalculationTests(SimpleTestCase):
 class HybridBookingTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user('hybrid-client')
+        approved_client(self.user)
         self.staff = get_user_model().objects.create_superuser('hybrid-operator')
         self.car = Car.objects.create(brand='Lada', model='Vesta', license_plate='TEST-HYBRID', price_per_hour=390, price_per_day=2500)
         self.start = (timezone.now() + timedelta(days=2)).replace(second=0, microsecond=0)

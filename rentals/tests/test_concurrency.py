@@ -1,3 +1,4 @@
+from accounts.test_helpers import approved_client
 """Настоящие POST из двух потоков. У каждого своё соединение с файловой БД."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
@@ -27,6 +28,7 @@ class ConcurrentWrites(TransactionTestCase):
 
     @staticmethod
     def session(user):
+        approved_client(user)
         client = Client()
         client.force_login(user)
         return client

@@ -1,3 +1,4 @@
+from accounts.test_helpers import approved_client
 from datetime import timedelta
 from decimal import Decimal
 from unittest.mock import patch
@@ -24,6 +25,8 @@ class Workflows(TestCase):
         self.a = users.create_user("anna")
         self.b = users.create_user("boris")
         self.staff = users.create_superuser("operator")
+        for user in (self.a, self.b, self.staff):
+            approved_client(user)
         self.car = Car.objects.create(brand="Kia", model="Rio", license_plate="А101", price_per_hour=450)
         self.other = Car.objects.create(brand="Lada", model="Vesta", license_plate="В202", price_per_hour=390)
         self.t = (timezone.now() + timedelta(days=1)).replace(second=0, microsecond=0)
@@ -192,6 +195,7 @@ def maintenance_data(car, start, end):
 class MaintenanceAdminTests(TestCase):
     def test_admin_checks_overlap_and_cancel(self):
         staff = get_user_model().objects.create_superuser("operator")
+        approved_client(staff)
         self.client.force_login(staff)
         car = Car.objects.create(brand="Kia", model="Rio", license_plate="А101", price_per_hour=450)
         t = (timezone.now() + timedelta(days=1)).replace(microsecond=0)

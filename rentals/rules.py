@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
 
+from accounts.verification import require_verified_client
 from .models import Rental
 from .pricing import check_duration
 
@@ -16,7 +17,7 @@ def overlap(start, end):
     return Q(start_time__lt=end, end_time__gt=start)
 
 
-def check_booking(user, car, start, end):
+def check_booking(user, car, start, end, *, verify_client=True):
     now = timezone.now()
     if not user.is_authenticated:
         raise ValidationError("Для бронирования войдите в аккаунт.")
@@ -25,6 +26,8 @@ def check_booking(user, car, start, end):
     if start < now:
         raise ValidationError("Начало аренды уже прошло.")
     check_duration(start, end)
+    if verify_client:
+        require_verified_client(user, end)
     if car.rentals.filter(status=Rental.Status.ACTIVE, end_time__lte=now).exists():
         raise ValidationError("Автомобиль не вернули вовремя. Бронирование откроется после возврата.")
     period = overlap(start, end)

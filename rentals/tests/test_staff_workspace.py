@@ -1,3 +1,4 @@
+from accounts.test_helpers import approved_client
 from datetime import timedelta
 from decimal import Decimal
 from io import StringIO
@@ -21,6 +22,8 @@ class StaffWorkspaceTests(TestCase):
         users = get_user_model()
         self.customer = users.objects.create_user('customer', password='Test-pass-4826')
         self.other = users.objects.create_user('other', password='Test-pass-4826')
+        approved_client(self.customer)
+        approved_client(self.other)
         self.employee = users.objects.create_user('employee', password='Test-pass-4826')
         self.admin = users.objects.create_superuser('admin', password='Test-pass-4826')
         call_command('setup_staff_group', username='employee', stdout=StringIO())
