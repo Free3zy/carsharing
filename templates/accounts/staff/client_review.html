@@ -1,27 +1,200 @@
 {% extends 'rentals/staff/layout.html' %}
+
 {% block workspace_title %}Проверка данных клиента{% endblock %}
+
 {% block workspace_content %}
-<a class="workspace-back" href="{% url 'accounts:client_checks' %}">← К списку клиентов</a>
+<a class="workspace-back" href="{% url 'accounts:client_checks' %}">
+    ← К списку клиентов
+</a>
+
 <div class="verification-grid">
-<section class="workspace-surface workspace-section">
-    <div class="workspace-heading small"><h2>{{ profile.full_name|default:profile.user.username }}</h2><span class="rental-badge check-{{ profile.status }}">{{ profile.get_status_display }}</span></div>
-    <dl class="rental-cost-list"><div><dt>Учётная запись</dt><dd>{{ profile.user.username }}</dd></div><div><dt>Телефон</dt><dd>{{ profile.phone }}</dd></div><div><dt>Email</dt><dd>{{ profile.email|default:"Не указан" }}</dd></div></dl>
-    <div class="workspace-actions">{% if profile.passport_image %}<a class="workspace-button" href="{% url 'accounts:client_document' profile.pk 'passport' %}">Паспорт ↓</a>{% endif %}{% if profile.document_front %}<a class="workspace-button" href="{% url 'accounts:client_document' profile.pk 'front' %}">Лицевая сторона ↓</a>{% endif %}</div>
-    <p class="workspace-muted field-help">Файлы скачиваются через защищённый обработчик. Проверка ручная; обращения к официальным базам нет.</p>
-</section>
-<div>
-<form method="post" class="workspace-surface workspace-section verification-form">{% csrf_token %}{{ form.revision }}
-    <h2>Решение сотрудника</h2>
-    {% if form.non_field_errors %}<div class="workspace-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
-    {% if profile.status == 'pending' or profile.status == 'approved' %}
-    <p>Скачайте паспорт и удостоверение. Сверьте ФИО и фотографии в обоих документах, категорию B и читаемость удостоверения. Проверьте срок действия удостоверения по изображению. Выберите решение; комментарий при подтверждении необязателен, при отклонении обязателен.</p>
-    {% if profile.status == 'approved' %}<div class="verification-comment"><strong>Отзыв подтверждения</strong><p>Укажите причину. После отзыва клиент не сможет создавать новые брони и получать автомобиль до повторной проверки.</p></div>{% endif %}
-    {% for field in form.visible_fields %}{% if profile.status == 'approved' and field.name == 'decision' %}<input type="hidden" name="decision" value="rejected">{% else %}<div class="workspace-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="workspace-errors" role="alert">{{ field.errors }}</div>{% endif %}</div>{% endif %}{% endfor %}
-    {% if form.revision.errors %}<div class="workspace-errors" role="alert">Обновите страницу.</div>{% endif %}
-    <button class="workspace-button primary" type="submit">Сохранить решение</button>
-    {% else %}<p>Текущее состояние: <strong>{{ profile.get_status_display }}</strong>.</p>{% if profile.review_comment %}<div class="verification-comment">{{ profile.review_comment|linebreaksbr }}</div>{% endif %}<p class="workspace-muted">После изменения клиентом данных профиль снова поступит на проверку.</p>{% endif %}
-</form>
-<section class="workspace-surface workspace-section verification-steps"><h2>История проверки</h2><ol class="rental-timeline">{% for event in profile.checks.all %}<li><span class="timeline-dot" aria-hidden="true"></span><div><strong>{{ event.get_status_display }}</strong><small>{{ event.created_at|date:"d.m.Y H:i" }} · Версия {{ event.revision }}</small>{% if event.comment %}<p>{{ event.comment }}</p>{% endif %}</div></li>{% empty %}<li>Профиль ещё не отправляли.</li>{% endfor %}</ol></section>
-</div>
+    <section class="workspace-surface workspace-section">
+        <div class="workspace-heading small">
+            <h2>
+                {{ profile.full_name|default:profile.user.username }}
+            </h2>
+
+            <span class="rental-badge check-{{ profile.status }}">
+                {{ profile.get_status_display }}
+            </span>
+        </div>
+
+        <dl class="rental-cost-list">
+            <div>
+                <dt>Учётная запись</dt>
+                <dd>{{ profile.user.username }}</dd>
+            </div>
+            <div>
+                <dt>Телефон</dt>
+                <dd>{{ profile.phone }}</dd>
+            </div>
+            <div>
+                <dt>Email</dt>
+                <dd>{{ profile.email|default:"Не указан" }}</dd>
+            </div>
+        </dl>
+
+        <div class="workspace-actions">
+            {% if profile.passport_image %}
+                <a
+                    class="workspace-button"
+                    href="{% url 'accounts:client_document' profile.pk 'passport' %}"
+                >
+                    Паспорт ↓
+                </a>
+            {% endif %}
+
+            {% if profile.document_front %}
+                <a
+                    class="workspace-button"
+                    href="{% url 'accounts:client_document' profile.pk 'front' %}"
+                >
+                    Лицевая сторона удостоверения ↓
+                </a>
+            {% endif %}
+        </div>
+
+        <p class="workspace-muted field-help">
+            Проверка документов выполняется сотрудником вручную.
+        </p>
+    </section>
+
+    <div>
+        <form
+            method="post"
+            class="workspace-surface workspace-section verification-form"
+        >
+            {% csrf_token %}
+            {{ form.revision }}
+
+            <h2>Решение сотрудника</h2>
+
+            {% if form.non_field_errors %}
+                <div class="workspace-errors" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% if form.revision.errors %}
+                <div class="workspace-errors" role="alert">
+                    Данные изменились. Обновите страницу.
+                </div>
+            {% endif %}
+
+            {% if profile.status == 'approved' %}
+                <div class="verification-comment">
+                    <strong>Данные клиента подтверждены</strong>
+                    <p>
+                        Можно отозвать подтверждение. После этого клиент
+                        не сможет создавать новые брони и получать автомобиль
+                        до повторного подтверждения.
+                    </p>
+                </div>
+
+                <input type="hidden" name="decision" value="rejected">
+
+                <div class="workspace-field">
+                    <label for="{{ form.comment.id_for_label }}">
+                        Причина отзыва подтверждения *
+                    </label>
+
+                    {{ form.comment }}
+
+                    <p class="workspace-muted field-help">
+                        Обязательно укажите причину. Клиент увидит этот комментарий.
+                    </p>
+
+                    {% if form.comment.errors %}
+                        <div class="workspace-errors" role="alert">
+                            {{ form.comment.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <button
+                    class="workspace-button primary"
+                    type="submit"
+                >
+                    Отозвать подтверждение
+                </button>
+
+            {% elif profile.status == 'pending' %}
+                <p>
+                    Скачайте паспорт и удостоверение. Сверьте ФИО,
+                    фотографии, категорию B и срок действия удостоверения.
+                    При подтверждении комментарий необязателен,
+                    при отклонении укажите причину.
+                </p>
+
+                {% for field in form.visible_fields %}
+                    <div class="workspace-field">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.errors %}
+                            <div class="workspace-errors" role="alert">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button
+                    class="workspace-button primary"
+                    type="submit"
+                >
+                    Сохранить решение
+                </button>
+
+            {% else %}
+                <p>
+                    Текущее состояние:
+                    <strong>{{ profile.get_status_display }}</strong>.
+                </p>
+
+                {% if profile.review_comment %}
+                    <div class="verification-comment">
+                        {{ profile.review_comment|linebreaksbr }}
+                    </div>
+                {% endif %}
+
+                <p class="workspace-muted">
+                    Клиенту нужно повторно отправить данные
+                    из раздела «Мои данные». После этого профиль
+                    снова поступит на проверку.
+                </p>
+            {% endif %}
+        </form>
+
+        <section class="workspace-surface workspace-section verification-steps">
+            <h2>История проверки</h2>
+
+            <ol class="rental-timeline">
+                {% for event in profile.checks.all %}
+                    <li>
+                        <span class="timeline-dot" aria-hidden="true"></span>
+
+                        <div>
+                            <strong>{{ event.get_status_display }}</strong>
+
+                            <small>
+                                {{ event.created_at|date:"d.m.Y H:i" }}
+                                · Версия {{ event.revision }}
+                            </small>
+
+                            {% if event.comment %}
+                                <p>{{ event.comment }}</p>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% empty %}
+                    <li>Профиль ещё не отправляли.</li>
+                {% endfor %}
+            </ol>
+        </section>
+    </div>
 </div>
 {% endblock %}
