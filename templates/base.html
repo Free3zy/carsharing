@@ -31,7 +31,8 @@
         href="{% static 'site.css' %}?v=12"
     >
 
-    <link rel="stylesheet" href="{% static 'rentals/workspace.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'rentals/workspace.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'accounts/verification.css' %}?v=1">
     {% block extra_head %}{% endblock %}
 </head>
 
@@ -96,6 +97,7 @@
                 </a>
 
                 {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>Мои данные</a>
                     <a
                         href="{% url 'rentals:mine' %}"
                         {% if request.resolver_match.url_name == 'mine' %}aria-current="page"{% endif %}

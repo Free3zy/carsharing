@@ -1,0 +1,60 @@
+/* Паттерн сохранён. Рабочие блоки непрозрачны, текст и границы контрастнее. */
+.rental-workspace {--ws-muted:#405960;--ws-line:#b8cbd0;font-size:17px;line-height:1.6;}
+.rental-workspace h2 {font-size:24px;}
+.workspace-heading {padding:24px 28px;border:1px solid #c3d2d5;border-radius:18px;background:#fff;box-shadow:0 5px 16px #203a4610;}
+.workspace-heading.small {padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;}
+.workspace-eyebrow {font-size:13px;}
+.workspace-heading p:not(.workspace-eyebrow) {color:#405960;font-size:17px;}
+.workspace-surface {border:1px solid #b8cbd0;box-shadow:0 6px 20px #1831390d;background:#fff;}
+.workspace-stats>div,.workspace-stats>a {background:#fff;border:1px solid #b8cbd0;box-shadow:0 5px 14px #1831390b;}
+.workspace-stats span {font-size:15px;color:#405960;}
+.workspace-stats strong {font-size:36px;}
+.workspace-tabs a {background:#fff;border-color:#aabfc4;color:#29454d;font-size:15px;padding:11px 16px;}
+.workspace-tabs a[aria-current="page"] {background:#17353e;color:#fff;border-color:#17353e;}
+.rental-table {font-size:16px;}
+.rental-table th {background:#eaf1f2;color:#29454d;font-size:14px;border-bottom:2px solid #b4c8cd;padding:18px 20px;}
+.rental-table td {border-bottom:1px solid #d0dde0;}
+.rental-car-cell strong {font-size:18px;}
+.rental-workspace small,.workspace-muted {font-size:14px;color:#405960;}
+.rental-table-price {font-size:20px;}
+.rental-car-thumb {width:88px;height:64px;flex-basis:88px;}
+.rental-badge {font-size:14px;padding:8px 12px;border:1px solid transparent;font-weight:750;}
+.status-booked {background:#e1e7ff;color:#263a85;border-color:#aab9ed;}
+.status-active,.check-approved {background:#d8f3e6;color:#085b3b;border-color:#85bea6;}
+.status-completed {background:#e5ecef;color:#304c58;border-color:#afc3cc;}
+.status-cancelled,.check-rejected {background:#f9e4e4;color:#8e2727;border-color:#d6a1a1;}
+.status-overdue {background:#ffedcf;color:#894700;border-color:#e4b774;}
+.check-pending,.check-draft {background:#fff0ce;color:#795000;border-color:#d9ba76;}
+.workspace-button {font-size:16px;min-height:47px;border-color:#a6bcc1;}
+.workspace-button.compact {font-size:14px;min-height:43px;}
+.workspace-button.primary {background:#14343e;border-color:#14343e;color:#80ffe7;}
+.rental-date-grid>div {background:#edf3f4;border:1px solid #c7d7db;}
+.rental-date-grid span {font-size:14px;color:#405960;}
+.rental-next-step p,.rental-next-step strong {font-size:15px;}
+.rental-cost-list>div {border-color:#d0dde0;}
+.rental-timeline strong {font-size:16px;}
+.rental-legacy-note {font-size:14px;background:#edf3f4;color:#405960;}
+.workspace-filters label,.workspace-inline-form label,.workspace-field label {font-size:16px;}
+.contact-comment {color:#354f58;}
+.verification-grid {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:26px;align-items:start;}
+.verification-summary p {color:#354f58;}
+.verification-state {padding:14px 16px;border-radius:10px;border:1px solid #b9cdd0;background:#f1f5f5;font-weight:750;}
+.verification-state.good {background:#def5e8;color:#075837;}
+.verification-state.pending {background:#fff1d2;color:#765000;}
+.verification-state.bad {background:#fae4e1;color:#8e2a20;}
+.verification-comment {margin:18px 0;padding:16px;border-left:4px solid #b25442;border-radius:7px;background:#fff2ec;color:#763827;overflow-wrap:anywhere;}
+.verification-comment p {margin:8px 0 0;}
+.verification-steps {margin-top:22px;}
+.verification-steps ol {padding-left:22px;}
+.verification-steps li {margin-bottom:12px;}
+.verification-form input,.verification-form select,.verification-form textarea {width:100%;max-width:100%;font:inherit;padding:12px 14px;border:1px solid #9fb6be;border-radius:9px;background:#fafcfc;}
+.verification-form input[type="file"] {font-size:14px;}
+.verification-form input:focus-visible,.verification-form select:focus-visible,.verification-form textarea:focus-visible {outline:3px solid #00a98e;outline-offset:2px;}
+.field-help {margin-top:8px!important;font-size:14px;}
+.document-link {display:block;margin-top:14px;}
+.verification-banner {display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:24px;padding:22px 26px;border:1px solid #cdb478;border-left:5px solid #a57a21;border-radius:14px;background:#fff9e9;}
+.verification-banner p {margin:5px 0 0;color:#66532f;font-size:15px;}
+.verification-banner .workspace-button {white-space:nowrap;}
+@media(max-width:1100px){.rental-table th,.rental-table td{padding:17px 13px;}.workspace-stats span{font-size:14px;}}
+@media(max-width:800px){.verification-grid{grid-template-columns:1fr;}.workspace-heading{padding:22px;}.workspace-heading.small{padding:0;}.verification-banner{align-items:flex-start;flex-direction:column;}.workspace-stats strong{font-size:30px;}}
+@media(max-width:700px){.rental-workspace{font-size:16px;}.rental-table tr{border-color:#aabfc4;box-shadow:0 4px 14px #18313910;}.rental-table td[data-label]:not(:first-child)::before{font-size:14px;color:#405960;}.rental-table td:first-child{border-color:#b8cbd0;}.workspace-stats span{font-size:12px;}.rental-cost-list{font-size:15px;}.rental-badge{font-size:13px;}.workspace-tabs a{font-size:14px;}.workspace-stats>div,.workspace-stats>a{padding:16px 12px;}}

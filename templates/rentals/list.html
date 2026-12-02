@@ -6,6 +6,7 @@
         <div><p class="workspace-eyebrow">Личный кабинет</p><h1>Мои аренды</h1><p>Ваши бронирования и поездки — всё в одном месте.</p></div>
         <a class="workspace-button primary" href="{% url 'rentals:fleet' %}">Выбрать автомобиль <span aria-hidden="true">↗</span></a>
     </header>
+    {% if not client_booking_ready %}<div class="verification-banner"><div><strong>Подтвердите данные для новых бронирований</strong><p>История аренд доступна. Для новой брони требуется проверка водительского удостоверения.</p></div><a class="workspace-button primary" href="{% url 'accounts:profile' %}">Мои данные →</a></div>{% endif %}
     <div class="workspace-stats">
         <div><span>Всего аренд</span><strong>{{ counts.total }}</strong></div>
         <div><span>Ожидают выдачи</span><strong>{{ counts.booked }}</strong></div>
