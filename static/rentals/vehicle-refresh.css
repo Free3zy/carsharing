@@ -1,0 +1,76 @@
+/* Общая шапка. В каталоге меняются только меню и фон, содержимое не затрагивается. */
+:is(.vehicle-refresh-page,.fleet-refresh-page){background:#f1f6ff;color:#123b50;font-family:"Segoe UI",Arial,sans-serif;}
+:is(.vehicle-refresh-page,.fleet-refresh-page) .site-pattern{opacity:.18;}
+:is(.vehicle-refresh-page,.fleet-refresh-page)>header{position:sticky;top:0;z-index:50;background:linear-gradient(110deg,#073349,#042536);box-shadow:0 2px 12px #14334e14;}
+:is(.vehicle-refresh-page,.fleet-refresh-page)>header .site-nav{width:auto;max-width:none;min-height:72px;margin:0;padding:12px 28px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:20px;}
+:is(.vehicle-refresh-page,.fleet-refresh-page)>header .wordmark{font-size:24px;white-space:nowrap;}
+:is(.vehicle-refresh-page,.fleet-refresh-page)>header .mark{width:40px;height:40px;border-radius:10px;background:#00d6c3;}
+:is(.vehicle-refresh-page,.fleet-refresh-page)>header .links{gap:18px;font-size:14px;}
+:is(.vehicle-refresh-page,.fleet-refresh-page)>header .links a{font-weight:600;}
+:is(.vehicle-refresh-page,.fleet-refresh-page)>header a[aria-current=page]{border-bottom:2px solid #37e6ce;text-decoration:none;padding-bottom:5px;}
+:is(.vehicle-refresh-page,.fleet-refresh-page)>header .nav-action{padding:8px 18px;border-color:#94aabb;border-radius:10px;}
+/* Прозрачная карта — только декоративный слой; геолокация не используется. */
+.fleet-refresh-page::before{content:"";position:absolute;z-index:0;inset:72px 0 auto;height:1050px;background:linear-gradient(to bottom,#f1f6ff40,#f1f6ff),url('vehicle-map.svg') center top/1600px auto repeat;pointer-events:none;}
+.vehicle-refresh-page .vehicle-main{flex:1;width:100%;min-width:0;max-width:none;padding:0;margin:0;position:relative;isolation:isolate;}
+.vehicle-main::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:380px;background:linear-gradient(to bottom,#f1f6ff10,#f1f6ff),url('vehicle-map.svg') center top/cover no-repeat;pointer-events:none;}
+.vehicle-wrap{width:min(1440px,calc(100% - 80px));margin:0 auto;padding:30px 0 48px;}
+.vehicle-main>div:not(.vehicle-wrap):has(.alert){margin:20px 40px;}
+.vehicle-wrap .back{display:inline-block;margin-bottom:20px;color:#087c6e;font-size:14px;font-weight:650;text-decoration:none;}
+.vehicle-wrap .back:hover{text-decoration:underline;}
+.vehicle-wrap h1{margin:0 0 14px;font-size:clamp(30px,3vw,44px);line-height:1.12;font-weight:800;letter-spacing:-.035em;color:#103b51;}
+.vehicle-wrap .muted{color:#55738a;}
+.vehicle-wrap .car-page-heading{margin-bottom:26px;gap:20px;}
+.vehicle-wrap .car-page-heading p{color:#4d7085;font-size:15px;line-height:1.6;}
+.vehicle-wrap .car-page-grid{grid-template-columns:minmax(0,1.3fr) minmax(360px,.9fr);gap:28px;}
+.vehicle-wrap .car-main-photo{border:1px solid #d7e5f3;border-radius:19px;background:#e9f0f7;box-shadow:0 7px 24px #3b66a112;}
+.vehicle-wrap .car-thumbnail{background:#fff;border-radius:10px;border:2px solid #dce7f2;}
+.vehicle-wrap .car-thumbnail.is-active{border-color:#009d85;box-shadow:0 0 0 2px #009d8520;}
+.vehicle-wrap .car-information,.vehicle-wrap .car-booking-panel,.vehicle-wrap .vehicle-book-summary,.vehicle-wrap .vehicle-book-form{border:1px solid #d5e3f1;border-radius:19px;background:#fff;box-shadow:0 6px 24px #3b66a110;}
+.vehicle-wrap .car-information{padding:26px 28px;margin-top:24px;}
+.vehicle-wrap h2{font-size:23px;font-weight:750;line-height:1.3;color:#123c52;}
+.vehicle-wrap .car-information h2{margin:0 0 20px;}
+.vehicle-wrap .car-specifications>div{padding:13px 0;border-color:#e2ecf5;font-size:15px;}
+.vehicle-wrap .car-specifications dt{color:#55768a;}
+.vehicle-wrap .car-specifications dd{color:#173f54;}
+.vehicle-wrap .car-conditions{color:#416377;font-size:15px;}
+.vehicle-wrap .car-booking-panel{position:static;top:auto;padding:28px;border-top:4px solid #18c7aa;}
+.vehicle-wrap .car-panel-caption{color:#55768b;font-size:13px;}
+.vehicle-wrap .car-panel-price{margin:8px 0 18px;font-size:38px;color:#103c50;}
+.vehicle-wrap .car-panel-price span{font-size:15px;color:#54758b;}
+.vehicle-wrap .car-booking-panel>p{font-size:15px;line-height:1.7;color:#46697e;}
+#main-content .vehicle-wrap form :where(input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]),select,textarea){width:100%;max-width:100%;min-height:52px;padding:12px 14px;border:1.5px solid #8eaea9;border-radius:11px;background:#eaf9f4;color:#173e49;font:inherit;box-shadow:inset 0 1px 2px #16473f08;}
+#main-content .vehicle-wrap form :where(input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]),select,textarea):focus{outline:0;background:#fff;border-color:#00967e;box-shadow:0 0 0 4px #00a98b24;}
+.vehicle-wrap .car-period-field label,.vehicle-wrap .field>label{display:block;margin-bottom:9px;color:#183e50;font-size:14px;font-weight:750;}
+.vehicle-wrap .field{margin:20px 0;}
+#main-content .vehicle-wrap :is(.car-book-button,.btn-primary){border:1px solid #073b4b;background:#073b4b;color:#a1ffe6;border-radius:11px;font:inherit;font-size:15px;font-weight:700;min-height:48px;padding:12px 18px;}
+#main-content .vehicle-wrap :is(.car-book-button,.btn-primary):hover{background:#bcffe9;border-color:#53bfa6;color:#073b4b;}
+#main-content .vehicle-wrap :is(.car-calculate-button,.car-secondary-button,.btn-outline-secondary){border:1px solid #91cbbd;background:#edfcf6;color:#096a5d;border-radius:11px;font:inherit;font-size:14px;font-weight:650;min-height:46px;padding:11px 17px;}
+#main-content .vehicle-wrap :is(.car-calculate-button,.car-secondary-button,.btn-outline-secondary):hover{background:#d5f9eb;border-color:#3aaf93;color:#075d54;}
+.vehicle-wrap .car-quote{border:1px solid #a9d7c6;border-radius:13px;background:#effbf5;color:#245748;padding:18px;gap:6px;box-shadow:none;}
+.vehicle-wrap .car-quote p{margin:0 0 9px;font-size:14px;line-height:1.65;}
+.vehicle-wrap .car-quote strong{font-size:inherit;}
+.vehicle-wrap .car-quote .fs-4{margin-top:10px;padding-top:12px;border-top:1px solid #c3e4d6;}
+.vehicle-wrap .car-quote small,.vehicle-wrap .car-panel-note{color:#55778a;font-size:12px;line-height:1.7;}
+.vehicle-wrap .car-contact-block{padding-top:20px;border-color:#dae7f2;}
+.vehicle-wrap .car-contact-block p{color:#54758a;font-size:14px;}
+.vehicle-book-title{margin-bottom:26px!important;}
+.vehicle-wrap .vehicle-book-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(360px,1.1fr);gap:28px;align-items:start;}
+.vehicle-wrap .vehicle-book-summary,.vehicle-wrap .vehicle-book-form{display:block;min-width:0;padding:28px;}
+.vehicle-wrap .vehicle-book-summary h2{margin:0 0 15px;font-size:28px;}
+.vehicle-wrap .vehicle-book-summary .plate{display:inline-block;width:auto;padding:6px 11px;border:1px solid #c5d9e6;border-radius:7px;background:#f0f6fb;color:#34586e;font-family:monospace;}
+.vehicle-wrap .booking-car-photo{display:block;width:100%;height:auto;max-height:340px;object-fit:contain;margin:22px 0;border:1px solid #e0e9f3;border-radius:13px;background:#eef4f9;}
+.vehicle-wrap .vehicle-book-summary .money{margin:20px 0 10px;font-size:33px;line-height:1.3;font-weight:800;color:#123e52;}
+.vehicle-wrap .vehicle-book-summary .money small{font-size:15px;font-weight:500;color:#54758a;}
+.vehicle-wrap .vehicle-book-summary p,.vehicle-wrap .vehicle-book-form>p{font-size:14px;line-height:1.75;color:#45697e;}
+.vehicle-wrap .vehicle-book-form h2{margin:0 0 12px;}
+.vehicle-wrap .vehicle-book-form form>.btn{display:block;width:100%;margin-top:18px;}
+.vehicle-wrap .vehicle-book-form form>p{font-size:13px;line-height:1.7;}
+.vehicle-wrap .warning,.vehicle-wrap .alert-danger{border:1px solid #e5b6ac;border-radius:10px;background:#fff0eb;color:#9b392b;padding:11px 13px;font-size:14px;}
+.vehicle-wrap .help{font-size:12px;color:#55778a;margin-top:7px;}
+.vehicle-wrap a:focus-visible,.vehicle-wrap button:focus-visible{outline:3px solid #008f7d;outline-offset:3px;}
+.vehicle-wrap .av-calendar{border-color:#c9dedf;background:#fbfefe;border-radius:13px;}
+.vehicle-refresh-page>footer{border-top:1px solid #dce7f5;background:#f8fbff;}
+@media(max-width:1400px){:is(.vehicle-refresh-page,.fleet-refresh-page)>header .wordmark{font-size:21px;}:is(.vehicle-refresh-page,.fleet-refresh-page)>header .links{font-size:12px;gap:14px;}.vehicle-wrap{width:calc(100% - 56px);}.vehicle-wrap .car-page-grid{grid-template-columns:minmax(0,1.1fr) minmax(350px,.9fr);gap:24px;}}
+@media(max-width:1100px){:is(.vehicle-refresh-page,.fleet-refresh-page)>header .site-nav{flex-wrap:wrap;}.vehicle-wrap .car-page-grid,.vehicle-wrap .vehicle-book-grid{gap:20px;}.vehicle-wrap .car-booking-panel,.vehicle-wrap .vehicle-book-form,.vehicle-wrap .vehicle-book-summary{padding:22px;}.vehicle-wrap .car-information{padding:24px;}}
+@media(max-width:850px){.vehicle-wrap .car-page-grid,.vehicle-wrap .vehicle-book-grid{grid-template-columns:minmax(0,1fr);}.vehicle-wrap .car-booking-panel{position:static;}.vehicle-wrap .booking-car-photo{max-height:290px;}.vehicle-wrap{padding-top:24px;}}
+@media(max-width:720px){:is(.vehicle-refresh-page,.fleet-refresh-page)>header{position:relative;}:is(.vehicle-refresh-page,.fleet-refresh-page)>header .site-nav{padding:15px 18px;gap:14px;}:is(.vehicle-refresh-page,.fleet-refresh-page)>header .links{gap:10px 14px;}.vehicle-wrap{width:calc(100% - 28px);padding:22px 0 32px;}.vehicle-wrap .car-booking-panel,.vehicle-wrap .vehicle-book-summary,.vehicle-wrap .vehicle-book-form,.vehicle-wrap .car-information{padding:21px;}.vehicle-wrap .car-page-heading{align-items:flex-start;gap:16px;}.vehicle-wrap .car-specifications>div{gap:15px;font-size:14px;}.vehicle-wrap .car-main-photo{border-radius:14px;}.vehicle-wrap h1{font-size:32px;}.vehicle-wrap .car-panel-price{font-size:34px;}.vehicle-wrap .car-quote .fs-4{font-size:20px!important;}}

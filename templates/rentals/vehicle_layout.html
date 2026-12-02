@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body_class %}vehicle-refresh-page{% endblock %}
+{% block main_class %}vehicle-main{% endblock %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'rentals/vehicle-refresh.css' %}?v=1">
+{% endblock %}
+{% block content %}
+<div class="vehicle-wrap">{% block vehicle_content %}{% endblock %}</div>
+{% endblock %}

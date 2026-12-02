@@ -3,6 +3,10 @@
 
 {% block title %}Аренда автомобилей{% endblock %}
 
+{% block body_class %}catalog-page fleet-refresh-page{% endblock %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'rentals/vehicle-refresh.css' %}?v=1">
+{% endblock %}
 {% block content %}
 <section class="catalog-hero" aria-labelledby="hero-title">
     <div class="catalog-hero-inner">

@@ -1,10 +1,10 @@
-{% extends 'base.html' %}
+{% extends 'rentals/vehicle_layout.html' %}
 
 {% block title %}
     Подтверждение бронирования
 {% endblock %}
 
-{% block content %}
+{% block vehicle_content %}
 <a
     class="back"
     href="{% url 'rentals:car_detail' car.pk %}"
@@ -12,10 +12,10 @@
     ← К автомобилю
 </a>
 
-<h1>Подтверждение бронирования</h1>
+<h1 class="vehicle-book-title">Подтверждение бронирования</h1>
 
-<div class="split">
-    <section class="card summary">
+<div class="split vehicle-book-grid">
+    <section class="card summary vehicle-book-summary">
         <h2>{{ car.brand }} {{ car.model }}</h2>
 
         <span class="plate">
@@ -24,7 +24,7 @@
 
         {% if car.image %}
         <img
-            class="img-fluid rounded mt-3"
+            class="booking-car-photo"
             src="{{ car.image.url }}"
             alt="{{ car.brand }} {{ car.model }}"
         >
@@ -58,7 +58,7 @@
         {% endif %}
     </section>
 
-    <div class="card form-card">
+    <div class="card form-card vehicle-book-form">
         <h2>Период аренды</h2>
 
         <p>

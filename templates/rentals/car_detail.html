@@ -1,10 +1,10 @@
-{% extends 'base.html' %}
+{% extends 'rentals/vehicle_layout.html' %}
 
 {% block title %}
     {{ car.brand }} {{ car.model }}
 {% endblock %}
 
-{% block content %}
+{% block vehicle_content %}
 <div class="car-page">
     <a class="back" href="{% url 'rentals:fleet' %}">
         ← Все автомобили

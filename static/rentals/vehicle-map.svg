@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="460" viewBox="0 0 1600 460">
+ <defs>
+  <pattern id="blocks" width="132" height="94" patternUnits="userSpaceOnUse">
+   <rect width="132" height="94" fill="#e5edf6"/>
+   <path d="M0 0H132M0 0V94" stroke="#fff" stroke-width="11"/>
+   <path d="M66 8V86M8 47H124" stroke="#f8fbff" stroke-width="5"/>
+   <g fill="#d5dfeb"><rect x="13" y="13" width="39" height="23" rx="3"/><rect x="77" y="13" width="40" height="23" rx="3"/><rect x="13" y="58" width="39" height="23" rx="3"/><rect x="77" y="58" width="40" height="23" rx="3"/></g>
+  </pattern>
+  <linearGradient id="fade"><stop stop-color="#f2f7ff" stop-opacity="1"/><stop offset=".48" stop-color="#f2f7ff" stop-opacity=".45"/><stop offset="1" stop-color="#f2f7ff" stop-opacity=".12"/></linearGradient>
+ </defs>
+ <rect width="1600" height="460" fill="#eef4fc"/>
+ <g transform="translate(350 -240) rotate(24 600 300)">
+  <rect x="-300" y="-100" width="1900" height="1000" fill="url(#blocks)"/>
+  <g fill="#c9e7d6"><rect x="205" y="94" width="112" height="150" rx="8"/><rect x="733" y="282" width="113" height="151" rx="10"/><rect x="1130" y="94" width="112" height="150" rx="8"/><rect x="602" y="563" width="243" height="151" rx="9"/></g>
+  <path d="M-100 650C140 480 330 640 520 390S900 260 1070 60s240-120 550-80" fill="none" stroke="#b4deed" stroke-width="63"/>
+  <path d="M-70 250H1500M526-150V900M-100 536H1600M1058-100V900" fill="none" stroke="#fff" stroke-width="17"/>
+  <path d="M-70 250H1500M526-150V900M-100 536H1600M1058-100V900" fill="none" stroke="#d4e5f1" stroke-width="2"/>
+ </g>
+ <rect width="1600" height="460" fill="url(#fade)"/>
+</svg>
